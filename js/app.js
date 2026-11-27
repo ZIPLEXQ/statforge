@@ -144,14 +144,15 @@ function renderPreview() {
   placeArtLock();
   markSel();
 }
-/* Замок арта: висит на левом верхнем углу рамки, поверх листа */
+/* Замок арта: кнопка в левом верхнем углу листа, блокирует арт */
 function placeArtLock() {
   const st = $('#stage'), m = S.cur, root = st.firstElementChild;
   st.querySelector('.art-lock')?.remove();
-  const art = st.querySelector('.pg-art');
-  if (!root || !art || !m.art.src) return;
+  // замок живёт в одной точке — левом верхнем углу листа (у разворота — левого) и с артом не двигается
+  const art = st.querySelector('.pg-art'), pg = st.querySelector('.pg');
+  if (!root || !pg || !art) return;
   root.style.position = 'relative';
-  let x = 0, y = 0, el = art;
+  let x = 0, y = 0, el = pg;
   while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
   const lk = !!m.art.locked;
   root.insertAdjacentHTML('beforeend', `<button type="button" class="art-lock${lk ? ' on' : ''}" data-artlock style="left:${x - 13}px;top:${y - 13}px" title="${lk ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'}">${ART_LOCK_SVG}</button>`);
@@ -524,7 +525,7 @@ ${cardHead('art')}<div class="body grid">
         <button data-act="art-fit" title="Заполнить рамку картинкой">Заполнить рамку</button>
         <button data-act="art-del" class="danger">Убрать</button>
         <p class="note">Можно перетащить файл в окно или вставить через Ctrl+V.</p>
-        <p class="note lock-note">🔒 Арт закреплён. Чтобы менять его, откройте замок в углу картинки на листе.</p>
+        <p class="note lock-note">🔒 Арт закреплён. Чтобы менять его, откройте замок в левом верхнем углу листа.</p>
       </div>
     </div>
     <label class="fld s2"><span>Масштаб</span><input type="range" min="10" max="500" step="1" data-bind="art.zoom" data-type="num"></label>
@@ -962,7 +963,7 @@ function dmgPanel() {
 
 /* ================= АРТ ================= */
 function coverZoom(m) { const f = posOf(m, 'art'); return Math.round(100 * Math.max(1, (f.h / f.w) / (m.art.ar || 1))); }
-const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в углу картинки на листе'); return true; };
+const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в левом верхнем углу листа'); return true; };
 async function setArtFromFile(file) {
   if (artLocked()) return;
   try {

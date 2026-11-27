@@ -1,5 +1,5 @@
 /* Service worker: приложение работает офлайн, новая версия ставится по кнопке «Обновить». */
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const CACHE = 'forge-' + VERSION;
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'version.json',

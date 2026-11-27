@@ -171,6 +171,9 @@ function openTagManager() {
   const key = e => { if (e.key === 'Escape' && $('#pop').hidden) close(); };
   document.addEventListener('keydown', key);
   md.hidden = false; draw();
+  // курсор сразу в поле нового тега: можно печатать без клика
+  const focusNew = () => { const i = $('#tm-new', md); if (i && !md.hidden && document.activeElement?.closest?.('.tm-row') == null) i.focus(); };
+  focusNew(); setTimeout(focusNew, 30); setTimeout(focusNew, 150);
   const add = () => {
     const inp = $('#tm-new', md), v = inp.value.trim().replace(/,/g, ' ');
     if (!v) return inp.focus();
