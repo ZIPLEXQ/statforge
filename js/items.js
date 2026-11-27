@@ -154,7 +154,7 @@ function buildItemForm() {
     <label class="chk" style="grid-column:span 3;align-self:end"><input type="checkbox" data-bind="item.rarityColor"> Цвет редкости в подписи</label>
     <label class="chk" style="grid-column:span 3"><input type="checkbox" data-bind="item.attune" data-f="iattune"> Требуется настройка</label>
     ${F('Кем (необязательно)', 'item.attuneBy', 's3', 'placeholder="волшебником, жрецом…"')}
-    <label class="fld wide"><span>Теги для библиотеки (через запятую)</span><input type="text" data-bind="tags" data-type="tags" placeholder="кольцо, награда, кампания Пепел"></label>
+    <label class="fld wide"><span>Теги для библиотеки (через запятую)</span><div class="combo"><input type="text" data-bind="tags" data-type="tags" placeholder="кольцо, награда, кампания Пепел"><button type="button" data-act="tagpick" title="Выбрать из списка тегов">▾</button></div></label>
   </div></details>
 
   ${cardHead('iprops', { cnt: 'iprops' })}<div class="body grid">

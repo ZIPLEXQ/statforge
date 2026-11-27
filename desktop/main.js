@@ -69,7 +69,7 @@ function initUpdater() {
 }
 
 ipcMain.handle('app:version', () => app.getVersion());
-ipcMain.handle('upd:install', () => { if (updater) updater.quitAndInstall(false, true); });
+ipcMain.handle('upd:install', () => { if (updater) updater.quitAndInstall(true, true); });
 ipcMain.handle('upd:check', () => updater ? updater.checkForUpdates().then(() => true).catch(() => false) : false);
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });

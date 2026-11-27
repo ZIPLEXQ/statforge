@@ -120,6 +120,15 @@ function syncTop() {
   $('#lib-new').title = it ? 'Новый предмет' : 'Новое существо';
 }
 function setZoom(z) { S.zoom = clamp(Math.round(z * 100) / 100, 0.25, 3); localStorage.setItem('mf.zoom', S.zoom); $('#stage').style.zoom = S.zoom; $('#z-val').textContent = Math.round(S.zoom * 100) + '%'; }
+/* Масштаб вокруг точки (x, y в координатах окна): точка под курсором остаётся на месте */
+function zoomAt(z, x, y) {
+  const w = $('#stage-wrap'), r = w.getBoundingClientRect(), z0 = S.zoom;
+  if (x == null) { x = r.left + w.clientWidth / 2; y = r.top + w.clientHeight / 2; }
+  const px = (w.scrollLeft + x - r.left) / z0, py = (w.scrollTop + y - r.top) / z0;
+  setZoom(z);
+  w.scrollLeft = px * S.zoom - (x - r.left);
+  w.scrollTop = py * S.zoom - (y - r.top);
+}
 function fitZoom() {
   const wrap = $('#stage-wrap'); const content = $('#stage .spread, #stage .pg, #stage .blk-root'); if (!content) return;
   const w = content.offsetWidth + 80; setZoom(Math.min(2, (wrap.clientWidth - 10) / w));
@@ -132,7 +141,20 @@ function renderPreview() {
   st.innerHTML = m.layout.mode !== 'block' ? pageRootHtml(m, true) : blockRootHtml(m, true);
   fitPages(st, m);
   st.style.zoom = S.zoom;
+  placeArtLock();
   markSel();
+}
+/* Замок арта: висит на левом верхнем углу рамки, поверх листа */
+function placeArtLock() {
+  const st = $('#stage'), m = S.cur, root = st.firstElementChild;
+  st.querySelector('.art-lock')?.remove();
+  const art = st.querySelector('.pg-art');
+  if (!root || !art || !m.art.src) return;
+  root.style.position = 'relative';
+  let x = 0, y = 0, el = art;
+  while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+  const lk = !!m.art.locked;
+  root.insertAdjacentHTML('beforeend', `<button type="button" class="art-lock${lk ? ' on' : ''}" data-artlock style="left:${x - 13}px;top:${y - 13}px" title="${lk ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'}">${ART_LOCK_SVG}</button>`);
 }
 function markSel() {
   $$('#stage .pg-el').forEach(el => el.classList.toggle('sel', el.dataset.el === S.sel));
@@ -142,8 +164,8 @@ function markSel() {
     block: 'Статблок: тяните, чтобы переместить; ручка справа меняет ширину. Клик по строке открывает её поле в редакторе.',
   };
   $('#hint').textContent = H[S.sel] || (S.cur.layout.mode !== 'block'
-    ? 'Клик по элементу выделяет его и открывает нужное поле. Перетаскивайте арт, описание и статблок как в Canva. Ctrl+колесо меняет масштаб.'
-    : 'Клик по строке статблока открывает её поле в редакторе. Ручка справа меняет ширину. Ctrl+колесо меняет масштаб.');
+    ? 'Клик по элементу выделяет его и открывает нужное поле. Перетаскивайте арт, описание и статблок как в Canva. Ctrl+колесо: масштаб к курсору. Тяните пустое место или колесо мыши, чтобы двигать лист.'
+    : 'Клик по строке статблока открывает её поле в редакторе. Ручка справа меняет ширину. Ctrl+колесо: масштаб к курсору. Тяните пустое место или колесо мыши, чтобы двигать лист.');
   if (isItem()) $('#hint').textContent = $('#hint').textContent.replace(/Статблок/g, 'Карточка').replace(/статблока/g, 'карточки').replace(/статблок/g, 'карточку');
 }
 
@@ -250,13 +272,14 @@ function popChecks(anchor, bind, presets) {
   const title = anchor.closest('.fld')?.querySelector('span')?.textContent || 'Выбор';
   const searchable = presets.length > 14;
   let q = '';
-  const shortOnes = presets.map((v, i) => [v, i]).filter(([v]) => v.length <= 24);
-  const longOnes = presets.map((v, i) => [v, i]).filter(([v]) => v.length > 24);
+  const lbl = v => PRESET_SHORT[v] || v;
+  const shortOnes = presets.map((v, i) => [v, i]).filter(([v]) => lbl(v).length <= 28);
+  const longOnes = presets.map((v, i) => [v, i]).filter(([v]) => lbl(v).length > 28);
   const draw = () => {
     const cur = parseMulti(getPath(m, bind), presets);
     const custom = cur.filter(c => !presets.includes(c));
-    const vis = ([v]) => !q || v.toLowerCase().includes(q);
-    const chip = ([v, i]) => `<button type="button" class="pk-chip${cur.includes(v) ? ' on' : ''}" data-i="${i}">${esc(v)}</button>`;
+    const vis = ([v]) => !q || (v + ' ' + lbl(v)).toLowerCase().includes(q);
+    const chip = ([v, i]) => `<button type="button" class="pk-chip${cur.includes(v) ? ' on' : ''}" data-i="${i}"${lbl(v) !== v ? ` title="${esc(v)}"` : ''}>${esc(lbl(v))}</button>`;
     const row = ([v, i]) => `<button type="button" class="pk-row${cur.includes(v) ? ' on' : ''}" data-i="${i}"><i class="pk-box"></i><span>${esc(v)}</span></button>`;
     const sc = p.querySelector('.pk-body')?.scrollTop || 0;
     p.innerHTML = `<div class="pk-head"><b>${esc(title)}</b><em>${cur.length ? 'выбрано: ' + cur.length : ''}</em></div>` +
@@ -407,7 +430,7 @@ function buildForm() {
     <label class="fld s2"><span>Опасность (CR)</span><select data-bind="cr" data-f="cr">${CR_LIST.map(c => opt(c, c)).join('')}</select></label>
     <div class="fld s4"><span>&nbsp;</span><div class="calc" data-calc="cr" style="padding-top:6px"></div></div>
     <label class="chk only14"><input type="checkbox" data-bind="showPb"> Показывать строку «Бонус мастерства»</label>
-    <label class="fld wide"><span>Теги для библиотеки (через запятую)</span><input type="text" data-bind="tags" data-type="tags" placeholder="босс, нежить, кампания Пепел"></label>
+    <label class="fld wide"><span>Теги для библиотеки (через запятую)</span><div class="combo"><input type="text" data-bind="tags" data-type="tags" placeholder="босс, нежить, кампания Пепел"><button type="button" data-act="tagpick" title="Выбрать из списка тегов">▾</button></div></label>
   </div></details>
 
   ${cardHead('defense')}<div class="body grid">
@@ -667,6 +690,7 @@ function onClick(e) {
       break;
     }
     case 'attack': attackDialog(b.dataset.sec); break;
+    case 'tagpick': e.preventDefault(); tagPicker(b); break;
     case 'prop-add': {
       const n = { id: uid(), name: '', text: '', mode: b.dataset.mode || 'passive' }; m.item.props.push(n); renderProps(); change();
       $(`.prop-item[data-pid="${n.id}"] input`).focus(); break;
@@ -853,6 +877,7 @@ function openSettings(tab = 'actions') {
           ${SECTIONS.map(s => `<button data-tab="${s.k}" class="${s.k === cur ? 'on' : ''}" style="--c:${CARD_META[s.k].c}"><i class="ico">${svgIco(s.k)}</i><span>${s.ru}</span><em>${S.tpl[s.k].length || ''}</em></button>`).join('')}
           <div class="set-cap" style="margin-top:14px">Оформление</div>
           <button data-tab="dmg" class="${cur === 'dmg' ? 'on' : ''}" style="--c:#e8590c"><i class="ico">${dmgIcon('fire', '#e8590c')}</i><span>Цвета урона</span></button>
+          <button data-s="tags" style="--c:#38d6ae"><i class="ico" style="font-style:normal">🏷</i><span>Теги и значки</span></button>
           <div class="set-cap" style="margin-top:14px">Перенос шаблонов</div>
           <button data-s="exp">⭳ Экспорт в файл</button>
           <button data-s="imp">⭱ Импорт из файла</button>
@@ -889,6 +914,7 @@ function openSettings(tab = 'actions') {
     const list = S.tpl[cur], card = b.closest('[data-tid]'), i = card ? list.findIndex(x => x.id === card.dataset.tid) : -1;
     switch (b.dataset.s) {
       case 'close': close(); break;
+      case 'tags': close(); openTagManager(); break;
       case 'dreset': delete DMG_CUSTOM[b.dataset.k]; saveDmgColors(); renderPreview(); draw(); break;
       case 'dreset-all': DMG_CUSTOM = {}; saveDmgColors(); renderPreview(); draw(); break;
       case 'add': list.push({ id: uid(), name: '', text: '' }); saveTpl(); draw(); $$('.tpl-list input', md).at(-1).focus(); break;
@@ -950,6 +976,22 @@ async function setArtFromFile(file) {
 /* ================= ВЗАИМОДЕЙСТВИЕ С ПРЕВЬЮ ================= */
 function initStage() {
   const st = $('#stage');
+  const wrap = $('#stage-wrap');
+  wrap.addEventListener('pointerdown', e => {
+    const onEl = e.target.closest('[data-el],[data-artlock],button,input,a');
+    if (!(e.button === 1 || (e.button === 0 && !onEl))) return;
+    if (e.button === 0 && e.target !== wrap && e.target !== st && !e.target.closest('.spread-root,.pg-root,.blk-root,.spread')) return;
+    const sx = e.clientX, sy = e.clientY, l0 = wrap.scrollLeft, t0 = wrap.scrollTop; let moved = false;
+    if (e.button === 1) e.preventDefault();
+    const mv = ev => {
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+      moved = true; wrap.classList.add('panning');
+      wrap.scrollLeft = l0 - (ev.clientX - sx); wrap.scrollTop = t0 - (ev.clientY - sy);
+    };
+    const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); wrap.classList.remove('panning'); };
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+  });
+  wrap.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
   st.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     if (e.target.closest('[data-artlock]')) {
@@ -1000,7 +1042,7 @@ function initStage() {
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
   });
   $('#stage-wrap').addEventListener('wheel', e => {
-    if (e.ctrlKey) { e.preventDefault(); setZoom(S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); return; }
+    if (e.ctrlKey) { e.preventDefault(); zoomAt(S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX, e.clientY); return; }
     const art = e.target.closest('[data-el="art"]');
     if (art && S.sel === 'art' && S.cur.art.src && !S.cur.art.locked) {
       e.preventDefault(); S.cur.art.zoom = Math.round(clamp(S.cur.art.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06), 10, 800));
@@ -1048,6 +1090,7 @@ async function importFiles(files) {
         if (Array.isArray(d?.themes)) { const n0 = USER_THEMES.length; d.themes.forEach(adoptTheme); if (!d.library && !d.templates) { toast(`Добавлено тем: ${USER_THEMES.length - n0}`); continue; } }
         if (d?.templates) { const n = mergeTemplates(d.templates); if (!d.library) { toast(`Добавлено шаблонов: ${n}`); continue; } }
         if (d?.folders) mergeFolders(d.folders);
+        if (d?.tagMeta) mergeTagMeta(d.tagMeta);
         const arr = Array.isArray(d?.library) ? d.library : Array.isArray(d) ? d : [d];
         let n = 0; for (const x of arr) { if (importOne(x, arr.length === 1)) n++; }
         if (arr.length > 1) { renderLib(); toast(`Импортировано существ: ${n}`); }
@@ -1120,7 +1163,7 @@ function handleExport(kind) {
   else if (kind === 'pdf-page') exportPdf('page');
   else if (kind === 'pdf-block') exportPdf('block');
   else if (kind === 'print') doPrint();
-  else if (kind === 'lib') download(new Blob([JSON.stringify({ app: 'monster-forge', library: S.lib, folders: S.folders, templates: S.tpl, themes: USER_THEMES })], { type: 'application/json' }), `библиотека-существ-${new Date().toISOString().slice(0, 10)}.json`);
+  else if (kind === 'lib') download(new Blob([JSON.stringify({ app: 'monster-forge', library: S.lib, folders: S.folders, tagMeta: S.tagMeta, templates: S.tpl, themes: USER_THEMES })], { type: 'application/json' }), `библиотека-существ-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
 /* ================= СТАРТ ================= */
@@ -1163,8 +1206,8 @@ async function init() {
   $('#seg-mode').onclick = e => { const v = e.target.dataset.v; if (!v) return; S.cur.layout.mode = v; S.sel = null; syncTop(); change(); setTimeout(fitZoom, 30); };
   $('#seg-ed').onclick = e => { const v = e.target.dataset.v; if (!v) return; S.cur.edition = v; syncTop(); fillForm(); change(); };
   $('#sel-theme').onchange = e => { S.cur.layout.theme = e.target.value; change(); };
-  $('#z-in').onclick = () => setZoom(S.zoom * 1.15);
-  $('#z-out').onclick = () => setZoom(S.zoom / 1.15);
+  $('#z-in').onclick = () => zoomAt(S.zoom * 1.15);
+  $('#z-out').onclick = () => zoomAt(S.zoom / 1.15);
   $('#z-fit').onclick = fitZoom;
   $('#btn-undo').onclick = undo; $('#btn-redo').onclick = redo;
   // меню экспорта живёт в body: верхняя панель прокручивается по горизонтали и обрезала бы его
@@ -1189,7 +1232,11 @@ async function init() {
 
   // библиотека
   $('#lib-q').oninput = e => { S.q = e.target.value; renderLib(); };
-  $('#lib-tags').onclick = e => { const t = e.target.dataset.tag; if (t == null) return; S.tag = S.tag === t ? '' : t; renderLib(); };
+  $('#lib-tags').onclick = e => {
+    if (e.target.closest('[data-tagset]')) return openTagManager();
+    const b = e.target.closest('[data-tag]'); if (!b) return;
+    const t = b.dataset.tag; S.tag = S.tag === t ? '' : t; renderLib();
+  };
   $('#lib-new').onclick = () => { addMonster(newOfKind(S.kind)); focusField('name'); $('[data-f="name"]').select(); };
 
   // файлы: перетаскивание и вставка
