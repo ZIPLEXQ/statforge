@@ -329,3 +329,4 @@ body.ui-new .ui-toggle .lbl-old{display:inline}
 .upd-x{background:none;border:0;color:var(--ui-dim);padding:2px 6px;cursor:pointer;margin-left:auto}
 .upd-notes{margin:8px 0 2px 18px;padding:0;color:var(--ui-dim);font-size:13px}
 @keyframes upd-in{from{transform:translateY(20px);opacity:0}}
+#menu-export{position:fixed;overflow-y:auto}

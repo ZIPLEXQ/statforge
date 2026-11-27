@@ -1151,12 +1151,21 @@ async function init() {
   $('#z-out').onclick = () => setZoom(S.zoom / 1.15);
   $('#z-fit').onclick = fitZoom;
   $('#btn-undo').onclick = undo; $('#btn-redo').onclick = redo;
-  $('#btn-export').onclick = e => { e.stopPropagation(); const mm = $('#menu-export'); mm.hidden = !mm.hidden; syncTop(); };
+  // меню экспорта живёт в body: верхняя панель прокручивается по горизонтали и обрезала бы его
+  document.body.appendChild($('#menu-export'));
+  const placeMenu = () => {
+    const mm = $('#menu-export'), r = $('#btn-export').getBoundingClientRect();
+    mm.style.top = Math.round(r.bottom + 6) + 'px';
+    mm.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+    mm.style.maxHeight = Math.max(200, innerHeight - r.bottom - 16) + 'px';
+  };
+  $('#btn-export').onclick = e => { e.stopPropagation(); const mm = $('#menu-export'); mm.hidden = !mm.hidden; if (!mm.hidden) placeMenu(); syncTop(); };
+  window.addEventListener('resize', () => { if (!$('#menu-export').hidden) placeMenu(); });
   $('#menu-export').onclick = e => {
     const sc = e.target.closest('#seg-scale button'); if (sc) { S.scale = +sc.dataset.v; localStorage.setItem('mf.scale', S.scale); syncTop(); return; }
     const b = e.target.closest('[data-exp]'); if (b) handleExport(b.dataset.exp);
   };
-  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) $('#menu-export').hidden = true; });
+  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap, #menu-export')) $('#menu-export').hidden = true; });
   $('#btn-import').onclick = () => $('#file-import').click();
   $('#btn-settings').onclick = () => openSettings();
   $('#file-import').onchange = e => { importFiles([...e.target.files]); e.target.value = ''; };
