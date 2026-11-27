@@ -1,0 +1,188 @@
+/* =====================================================================
+   НОВЫЙ ИНТЕРФЕЙС — «тёмная кузница».
+   Работает только при body.ui-new. Классический вид не затрагивается:
+   выключили класс — вернулись к старому интерфейсу.
+   Вид статблока и экспорт этим файлом не меняются.
+   ===================================================================== */
+body.ui-new{
+  --ui-bg:#08080a;--ui-panel:#111114;--ui-card:#18181d;--ui-line:#212127;--ui-line2:#2d2d35;
+  --ui-text:#f1efea;--ui-dim:#8b8a94;--ui-gold:#e2333d;--ui-gold2:#ff5d63;--ui-red:#e2333d;--ui-blue:#4f8cff;
+  --acc:#e2333d;--acc-2:#ff5d63;--gem:#38d6ae;--orn:#bba27a;
+  --r:16px;
+  background:var(--ui-bg);
+  font:13px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  letter-spacing:.005em;
+}
+body.ui-new ::selection{background:#e2333d55}
+
+/* ---------- кнопки и поля ---------- */
+body.ui-new button{border-radius:999px;background:#17171c;border:1px solid var(--ui-line2);padding:6px 14px;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
+body.ui-new button:hover{border-color:#4a4a55;background:#1e1e24;color:#fff}
+body.ui-new button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;box-shadow:0 6px 22px -8px #e2333daa}
+body.ui-new button.primary:hover{background:var(--acc-2);border-color:var(--acc-2);color:#fff}
+body.ui-new button.danger:hover{border-color:var(--acc);color:#ff8f93}
+body.ui-new button.icon{padding:5px 0;min-width:34px}
+body.ui-new input,body.ui-new select,body.ui-new textarea{background:#0c0c0f;border:1px solid var(--ui-line2);border-radius:10px;padding:7px 10px;transition:border-color .15s,box-shadow .15s}
+body.ui-new input:focus,body.ui-new select:focus,body.ui-new textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #e2333d26}
+body.ui-new input[type=checkbox],body.ui-new input[type=radio]{accent-color:var(--acc)}
+body.ui-new input[type=range]{accent-color:var(--acc);padding:0;border:0;box-shadow:none;background:none}
+body.ui-new ::-webkit-scrollbar-thumb{background:#2a2a31}
+
+/* ---------- шапка ---------- */
+body.ui-new .top{height:60px;gap:12px;padding:0 18px;background:rgba(10,10,12,.86);backdrop-filter:blur(14px);border-bottom:1px solid #1c1c22;position:relative}
+body.ui-new .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#e2333d66 30%,#bba27a55 70%,transparent)}
+body.ui-new .brand{display:flex;align-items:center;gap:10px;font:800 14px "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:.2em;text-transform:uppercase;font-variant:normal;color:#fff;margin-right:8px}
+body.ui-new .brand .logo{display:none}
+body.ui-new .logo-d20{display:block;width:30px;height:30px;filter:drop-shadow(0 0 10px #38d6ae66)}
+body.ui-new .logo-d20 .d20-f{fill:#0f2d27}
+body.ui-new .logo-d20 .d20-l{fill:none;stroke:var(--gem);stroke-width:1.3;stroke-linejoin:round}
+body.ui-new .logo-d20 text{font:800 8px "Segoe UI",sans-serif;fill:#d8fff4}
+body.ui-new .brand-t::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-left:8px;vertical-align:middle;box-shadow:0 0 10px var(--acc)}
+body.ui-new .seg{border-radius:999px;background:#0e0e11;border-color:var(--ui-line2);padding:3px}
+body.ui-new .seg button{border-radius:999px;border:0 !important;padding:5px 13px;background:transparent}
+body.ui-new .seg button.on{background:#f1efea;color:#0b0b0d;font-weight:600}
+body.ui-new .tsel{color:var(--ui-dim);font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+body.ui-new .tsel select{border-radius:999px;text-transform:none;letter-spacing:0;font-size:13px}
+body.ui-new .theme-edit{background:transparent;border-color:#3a3a44;color:var(--ui-text)}
+body.ui-new .zoom span{color:var(--ui-dim);font-variant-numeric:tabular-nums}
+body.ui-new .saved{font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+body.ui-new .ui-toggle{border-color:#e2333d66;color:#ffb4b7}
+body.ui-new .menu{border-radius:18px;background:#121215;border-color:var(--ui-line2);padding:8px;box-shadow:0 30px 60px -20px #000}
+body.ui-new .menu>button{border-radius:12px;border:0}
+body.ui-new .menu>button b{font-weight:600}
+
+/* ---------- колонки ---------- */
+body.ui-new .app{grid-template-columns:250px 520px 1fr;height:calc(100% - 60px)}
+body.ui-new .lib{background:#0c0c0f;border-right:1px solid #1b1b20}
+body.ui-new .lib-head{padding:14px 12px 10px}
+body.ui-new .lib-head input{border-radius:999px;padding-left:14px}
+body.ui-new .lib-tags button{border-radius:999px;font-size:11px;padding:2px 9px}
+body.ui-new .lib-tags button.on{background:#e2333d22;border-color:var(--acc);color:#ffb4b7}
+body.ui-new .li{border-radius:14px;padding:8px;margin-bottom:4px;border:1px solid transparent}
+body.ui-new .li:hover{background:#141418}
+body.ui-new .li.on{background:linear-gradient(90deg,#e2333d1f,#141418 70%);border-color:#e2333d55}
+body.ui-new .li .th{width:46px;height:46px;border-radius:12px;background-color:#1a1a20}
+body.ui-new .li b{font-weight:650}
+body.ui-new .lib-foot{border-top-color:#1b1b20}
+
+/* левая панель-навигация: значки-щиты */
+body.ui-new .editor-wrap{border-right-color:#1b1b20}
+body.ui-new .rail{width:58px;background:#0a0a0c;border-right-color:#1b1b20;padding:12px 0;gap:6px}
+body.ui-new .rail-grp{border-bottom:0;gap:6px;padding-bottom:10px;margin-bottom:4px;position:relative}
+body.ui-new .rail-grp::after{content:"";position:absolute;left:50%;bottom:0;width:6px;height:6px;transform:translateX(-50%) rotate(45deg);border:1px solid #bba27a77}
+body.ui-new .rail-btn{width:40px;height:44px;border-radius:0;border:0;background:transparent;position:relative}
+body.ui-new .rail-btn::before{content:"";position:absolute;inset:2px 3px;clip-path:polygon(50% 0,100% 14%,100% 58%,50% 100%,0 58%,0 14%);background:#16161b;transition:background .15s}
+body.ui-new .rail-btn svg{position:relative;width:19px;height:19px;margin-top:-4px}
+body.ui-new .rail-btn:hover::before{background:#202027}
+body.ui-new .rail-btn.on::before{background:color-mix(in srgb,var(--c) 30%,#15151a)}
+body.ui-new .rail-btn.on{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 45%,transparent))}
+body.ui-new .rail-btn .badge{top:-2px;right:-2px;border-radius:999px}
+body.ui-new .rail-btn.tool::before{background:transparent}
+
+/* редактор */
+body.ui-new .editor{background:#0b0b0e;padding:6px 16px 90px}
+body.ui-new .grp-head{font:700 10.5px "Segoe UI Variable Display","Segoe UI";letter-spacing:.26em;color:#cfcdc8;margin:22px 2px 10px;gap:10px}
+body.ui-new .grp-head::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);flex:none}
+body.ui-new .grp-head::after{background:linear-gradient(90deg,#2a2a31,transparent)}
+body.ui-new .card{background:#111114;border:1px solid #1f1f25;border-left:1px solid #1f1f25;border-radius:18px;margin-bottom:10px;overflow:hidden;transition:border-color .2s}
+body.ui-new .card[open]{border-color:#2a2a31;box-shadow:0 20px 40px -30px #000}
+body.ui-new .card>summary{padding:12px 14px;font:650 12.5px "Segoe UI Variable Display","Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#d9d7d2}
+body.ui-new .card>summary:hover{background:#15151a}
+body.ui-new .card[open]>summary .ttl{color:#fff}
+body.ui-new .card[open]>summary{border-bottom:1px solid #1d1d23;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 60%)}
+body.ui-new .card>summary .ico{width:32px;height:34px;border:0;border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:color-mix(in srgb,var(--c) 22%,#16161b)}
+body.ui-new .card>summary .ico svg{width:17px;height:17px}
+body.ui-new .card>summary .cnt{border-radius:999px;padding:1px 8px;letter-spacing:0}
+body.ui-new .card>summary::after{border-color:#6b6a73}
+body.ui-new .card .body{padding:14px 16px 16px}
+body.ui-new .fld>span{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:#7f7e88}
+body.ui-new .calc{color:var(--gem)}
+body.ui-new .note{color:#7f7e88}
+
+/* характеристики — «щиты» как на карточке монстра */
+body.ui-new .abils{gap:8px}
+body.ui-new .ab{border:0;border-radius:0;padding:10px 4px 16px;background:linear-gradient(#1b1b21,#141418);clip-path:polygon(50% 100%,100% 82%,100% 10%,88% 0,12% 0,0 10%,0 82%);position:relative}
+body.ui-new .ab b{color:#bba27a;letter-spacing:.18em;font-size:10px}
+body.ui-new .ab input[type=number]{font:700 20px "Segoe UI Variable Display","Segoe UI";background:transparent;border:0;box-shadow:none;padding:2px 0}
+body.ui-new .ab .mod{display:inline-block;min-width:38px;padding:1px 8px;border-radius:999px;background:#0b0b0e;border:1px solid #2c2c34;font-weight:600}
+body.ui-new .ab label em{color:var(--gem)}
+
+/* навыки, списки способностей */
+body.ui-new .chip{border-radius:999px;padding:4px 11px;background:#141418}
+body.ui-new .chip.p1{background:#e2333d1c;border-color:#e2333d88;color:#ffc2c4}
+body.ui-new .chip.p2{background:#e2333d33;border-color:var(--acc);color:#fff;box-shadow:inset 0 0 0 1px var(--acc)}
+body.ui-new .ent,body.ui-new .lore-item{background:#141418;border:1px solid #202027;border-radius:14px;padding:8px}
+body.ui-new .ent:focus-within,body.ui-new .lore-item:focus-within{border-color:#3a3a44}
+body.ui-new .ent-top input{background:transparent;border-color:transparent;font-weight:650}
+body.ui-new .ent-top input:focus{background:#0c0c0f;border-color:var(--acc)}
+body.ui-new .ent-top button{border-radius:8px}
+body.ui-new .ent textarea,body.ui-new .lore-item textarea{background:#0e0e11}
+body.ui-new .ent-actions button{font-size:12px}
+body.ui-new .ord{border-radius:12px;background:#141418}
+body.ui-new .art-drop{border-radius:14px;border-color:#2d2d35}
+body.ui-new .art-drop .pv{border-radius:12px}
+
+/* сцена превью: кинематографичный фон */
+body.ui-new .stage-wrap{background:
+  radial-gradient(1200px 600px at 60% -10%,#e2333d14,transparent 60%),
+  radial-gradient(900px 700px at 100% 110%,#38d6ae0d,transparent 60%),
+  radial-gradient(circle at 1px 1px,#1d1d22 1px,transparent 0) 0 0/24px 24px,#070709}
+body.ui-new .stage .pg,body.ui-new .stage .spread{box-shadow:0 40px 90px -30px #000,0 0 0 1px #ffffff0d}
+body.ui-new .stage .spread .pg{box-shadow:none}
+body.ui-new .hint{font-size:11.5px;letter-spacing:.02em;background:linear-gradient(transparent,#070709 45%)}
+body.ui-new .stage .pg-el.sel{outline-color:var(--acc)}
+body.ui-new .stage .h{background:var(--acc)}
+
+/* окна, меню, уведомления */
+body.ui-new .modal{background:rgba(4,4,6,.72);backdrop-filter:blur(6px)}
+body.ui-new .mbox{border-radius:24px;background:#111114;border-color:#26262d;box-shadow:0 50px 120px -30px #000}
+body.ui-new .mbox h3{font:700 13px "Segoe UI Variable Display","Segoe UI";text-transform:uppercase;letter-spacing:.2em;color:#fff;padding:18px 22px;border-bottom:1px solid #1f1f25;position:relative}
+body.ui-new .mbox h3::after{content:"";position:absolute;left:22px;bottom:-1px;width:60px;height:2px;background:var(--acc)}
+body.ui-new .mfoot{border-top-color:#1f1f25;padding:14px 22px}
+body.ui-new .mbody{padding:18px 22px}
+body.ui-new .set-nav{background:#0d0d10;border-right-color:#1f1f25}
+body.ui-new .set-nav button,body.ui-new .te-item{border-radius:12px}
+body.ui-new .set-cap{letter-spacing:.22em;color:#6f6e78}
+body.ui-new .set-title{font:700 16px "Segoe UI Variable Display","Segoe UI";letter-spacing:.04em}
+body.ui-new .te-sec,body.ui-new .dmg-row,body.ui-new .dmg-toggles{border-radius:16px;background:#141418;border-color:#202027}
+body.ui-new .te-pat{border-radius:12px}
+body.ui-new .pop{border-radius:14px;background:#141418;border-color:#2a2a31;box-shadow:0 20px 50px -10px #000}
+body.ui-new .pop button{border-radius:9px;border:0}
+body.ui-new .toast{border-radius:999px;background:#141418;border-color:var(--acc);color:#fff;box-shadow:0 10px 40px -10px #e2333d88}
+body.ui-new .drop-ov>div{border-color:var(--acc);border-radius:28px;color:#fff}
+body.ui-new .mprev{border-radius:14px}
+/* компактная шапка */
+body.ui-new .top{gap:8px;padding:0 14px}
+body.ui-new .tsel{font-size:0;gap:0}
+body.ui-new .tsel select{font-size:13px;max-width:170px}
+body.ui-new .saved{display:none}
+body.ui-new .top button{padding:6px 12px}
+body.ui-new .seg button{padding:5px 11px}
+body.ui-new .theme-edit .bt{display:none}
+body.ui-new .theme-edit{padding:6px 10px}
+@media (max-width:1700px){ body.ui-new .brand-t{display:none} body.ui-new .brand{margin-right:2px} }
+
+/* панель-щиты: без видимой полосы прокрутки, значки по центру */
+body.ui-new .rail{scrollbar-width:none;gap:4px;padding:10px 0}
+body.ui-new .rail::-webkit-scrollbar{display:none}
+body.ui-new .rail-grp{gap:4px;padding-bottom:12px;margin-bottom:6px}
+body.ui-new .rail-btn{width:40px;height:42px;flex:none;display:grid;place-items:center;padding:0}
+body.ui-new .rail-btn::before{inset:1px 2px}
+body.ui-new .rail-btn svg{margin:0 0 3px;width:18px;height:18px}
+/* разделитель групп: тонкая линия с ромбом, после последней группы — нет */
+body.ui-new .rail-grp::after{width:5px;height:5px;bottom:2px;border-color:#bba27a88;background:#0a0a0c;z-index:1}
+body.ui-new .rail-grp::before{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:1px;background:linear-gradient(90deg,transparent,#bba27a55,transparent)}
+body.ui-new .rail-grp:has(+ .rail-sp)::after,body.ui-new .rail-grp:has(+ .rail-sp)::before{display:none}
+body.ui-new .rail-grp:has(+ .rail-sp){padding-bottom:0;margin-bottom:0}
+/* select: свой тёмный шеврон вместо белой системной кнопки */
+body.ui-new{color-scheme:dark}
+body.ui-new select{-webkit-appearance:none;appearance:none;padding-right:28px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23bba27a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px}
+body.ui-new select:hover{border-color:#bba27a88}
+body.ui-new select option{background:#141418;color:#e9e4da}
+body.ui-new .kind-tabs{margin:14px 12px 0;padding:4px;gap:4px;background:#121216;border:1px solid #23232a;border-radius:999px}
+body.ui-new .kind-tabs button{border:0;border-radius:999px;background:transparent;font-size:12.5px;letter-spacing:.3px}
+body.ui-new .kind-tabs button.on{background:linear-gradient(180deg,#e2333d,#b3222b);color:#fff;box-shadow:0 2px 10px #e2333d44}
+body.ui-new .lib-head{padding-top:10px}
+body.ui-new .upd-bar{background:#121216ee;backdrop-filter:blur(10px);border-color:#e2333d88;border-radius:16px;box-shadow:0 12px 40px #000c,0 0 0 1px #ffffff08}
+body.ui-new .upd-main b{color:#fff}
+body.ui-new .upd-main button.primary{border-radius:999px}
