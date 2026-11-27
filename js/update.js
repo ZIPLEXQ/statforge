@@ -4,7 +4,7 @@
    В папке, открытой с диска, приложение сверяет свою версию с сайтом и предлагает открыть сайт или скачать архив. */
 'use strict';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const UPDATE = {
   pages: 'https://ziplexq.github.io/statforge/',
   repo: 'https://github.com/ZIPLEXQ/statforge',

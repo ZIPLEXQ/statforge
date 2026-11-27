@@ -1,11 +1,18 @@
-/* Гримуар Мастера: настольная версия (Electron).
+/* Master's Grimoire: настольная версия (Electron).
    Показывает те же файлы, что и сайт, а обновляется через GitHub Releases. */
 const { app, BrowserWindow, shell, ipcMain, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 // данные приложения храним в своей папке, а не в профиле браузера
-app.setName('Гримуар Мастера');
+app.setName("Master's Grimoire");
+// папка данных: берём уже существующую от прежних названий, чтобы библиотека не пропала после обновления
+{
+  const appData = app.getPath('appData');
+  const names = ["Master's Grimoire", 'Гримуар Мастера', 'Кузница чудовищ'];
+  const found = names.find(n => fs.existsSync(path.join(appData, n, 'IndexedDB')));
+  app.setPath('userData', path.join(appData, found || names[0]));
+}
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 const webRoot = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..');
@@ -18,7 +25,7 @@ function createWindow() {
   try { st = { ...st, ...JSON.parse(fs.readFileSync(statePath, 'utf8')) }; } catch { }
   win = new BrowserWindow({
     width: st.width, height: st.height, x: st.x, y: st.y, minWidth: 1000, minHeight: 640,
-    backgroundColor: '#0a0a0c', title: 'Гримуар Мастера', show: false,
+    backgroundColor: '#0a0a0c', title: "Master's Grimoire", show: false,
     icon: path.join(webRoot, 'icons', 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: true },
   });

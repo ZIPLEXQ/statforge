@@ -247,27 +247,49 @@ function buildMulti(items) {
 }
 function popChecks(anchor, bind, presets) {
   const p = $('#pop'), m = S.cur;
+  const title = anchor.closest('.fld')?.querySelector('span')?.textContent || 'Выбор';
+  const searchable = presets.length > 14;
+  let q = '';
+  const shortOnes = presets.map((v, i) => [v, i]).filter(([v]) => v.length <= 24);
+  const longOnes = presets.map((v, i) => [v, i]).filter(([v]) => v.length > 24);
   const draw = () => {
     const cur = parseMulti(getPath(m, bind), presets);
     const custom = cur.filter(c => !presets.includes(c));
-    p.innerHTML = presets.map((v, i) => `<label class="chk-row"><input type="checkbox" data-i="${i}" ${cur.includes(v) ? 'checked' : ''}> ${esc(v)}</label>`).join('') +
-      (custom.length ? `<div class="pop-note">Вписано вручную: ${esc(custom.join(', '))}</div>` : '') +
-      `<div class="pop-foot"><button data-clear>Очистить</button><button data-close class="primary">Готово</button></div>`;
+    const vis = ([v]) => !q || v.toLowerCase().includes(q);
+    const chip = ([v, i]) => `<button type="button" class="pk-chip${cur.includes(v) ? ' on' : ''}" data-i="${i}">${esc(v)}</button>`;
+    const row = ([v, i]) => `<button type="button" class="pk-row${cur.includes(v) ? ' on' : ''}" data-i="${i}"><i class="pk-box"></i><span>${esc(v)}</span></button>`;
+    const sc = p.querySelector('.pk-body')?.scrollTop || 0;
+    p.innerHTML = `<div class="pk-head"><b>${esc(title)}</b><em>${cur.length ? 'выбрано: ' + cur.length : ''}</em></div>` +
+      (searchable ? `<input class="pk-q" type="search" placeholder="Найти…" value="${esc(q)}">` : '') +
+      `<div class="pk-body"><div class="pk-chips">${shortOnes.filter(vis).map(chip).join('')}</div>` +
+      (longOnes.some(vis) ? `<div class="pk-rows">${longOnes.filter(vis).map(row).join('')}</div>` : '') +
+      (custom.length ? `<div class="pk-note">Вписано вручную: ${esc(custom.join(', '))}</div>` : '') + '</div>' +
+      `<div class="pk-foot"><button type="button" data-clear>Очистить</button><button type="button" data-close class="primary">Готово</button></div>`;
+    p.querySelector('.pk-body').scrollTop = sc;
   };
+  p.classList.add('pk');
   draw(); p.hidden = false;
   const r = anchor.getBoundingClientRect();
   p.style.left = Math.max(10, Math.min(r.right - p.offsetWidth, innerWidth - p.offsetWidth - 10)) + 'px';
   p.style.top = Math.max(10, Math.min(r.bottom + 4, innerHeight - p.offsetHeight - 10)) + 'px';
-  const close = () => { p.hidden = true; document.removeEventListener('mousedown', off); p.onchange = p.onclick = null; };
+  if (searchable) p.querySelector('.pk-q').focus();
+  const close = () => { p.hidden = true; p.classList.remove('pk'); document.removeEventListener('mousedown', off); p.oninput = p.onchange = p.onclick = null; };
   const off = ev => { if (!p.contains(ev.target) && ev.target !== anchor) close(); };
   setTimeout(() => document.addEventListener('mousedown', off), 0);
-  p.onchange = e => {
-    const v = presets[+e.target.dataset.i]; let cur = parseMulti(getPath(m, bind), presets);
-    cur = e.target.checked ? (cur.includes(v) ? cur : [...cur, v]) : cur.filter(c => c !== v);
-    setPath(m, bind, buildMulti(cur)); change({ sync: true });
+  p.onchange = null;
+  p.oninput = e => {
+    if (!e.target.classList.contains('pk-q')) return;
+    q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart;
+    draw(); const qi = p.querySelector('.pk-q'); qi.focus(); qi.setSelectionRange(pos, pos);
   };
   p.onclick = e => {
-    if (e.target.closest('[data-close]')) close();
+    const it = e.target.closest('[data-i]');
+    if (it) {
+      const v = presets[+it.dataset.i]; let cur = parseMulti(getPath(m, bind), presets);
+      cur = cur.includes(v) ? cur.filter(c => c !== v) : [...cur, v];
+      setPath(m, bind, buildMulti(cur)); change({ sync: true }); draw();
+      if (searchable) p.querySelector('.pk-q').focus();
+    } else if (e.target.closest('[data-close]')) close();
     else if (e.target.closest('[data-clear]')) { setPath(m, bind, ''); change({ sync: true }); draw(); }
   };
 }
@@ -406,7 +428,7 @@ function buildForm() {
     <div class="abils">${ABIL.map((a, i) => `<div class="ab"><b>${ABIL_RU[a]}</b>
       <input type="number" min="1" max="30" data-bind="abilities.${a}" data-type="num" ${i === 0 ? 'data-f="abilities"' : ''}>
       <div class="mod" data-calc="mod:${a}"></div>
-      <label title="Владение спасброском"><input type="checkbox" data-bind="saves.${a}" ${i === 0 ? 'data-f="saves"' : ''}>спас <em data-calc="save:${a}"></em></label></div>`).join('')}</div>
+      <label title="Владение спасброском"><input type="checkbox" data-bind="saves.${a}" ${i === 0 ? 'data-f="saves"' : ''}><span class="sv-t">спас</span><em data-calc="save:${a}"></em></label></div>`).join('')}</div>
   </div></details>
 
   ${cardHead('skills', { cnt: 'skills' })}<div class="body">
@@ -473,7 +495,7 @@ function buildForm() {
 const ART_CARD_HTML = () => `
 ${cardHead('art')}<div class="body grid">
     <div class="art-drop" data-f="art">
-      <div class="pv" id="art-pv"></div>
+      <div class="pv-wrap"><div class="pv" id="art-pv"></div><button type="button" class="art-lock" data-act="art-lock" title="Закрепить арт: нельзя случайно сдвинуть, заменить или удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
       <div class="btns">
         <button data-act="art-upload" class="primary">Загрузить арт</button>
         <button data-act="art-fit" title="Заполнить рамку картинкой">Заполнить рамку</button>
@@ -507,6 +529,7 @@ function fillForm() {
   });
   const li = $('#leg-intro'); if (li) li.placeholder = defaultLegIntro(m);
   const mo = $('#meta-ovr'); if (mo) mo.placeholder = 'Авто: ' + autoMeta(m);
+  { const lk = !!m.art.locked; $('#card-art')?.classList.toggle('art-locked', lk); const b = $('[data-act="art-lock"]'); if (b) { b.classList.toggle('on', lk); b.title = lk ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'; } }
   $('#art-pv').style.backgroundImage = m.art.thumb || m.art.src ? `url("${m.art.thumb || m.art.src}")` : '';
   $$('#editor textarea').forEach(autosize);
 }
@@ -652,10 +675,11 @@ function onClick(e) {
     case 'item-layout-reset': { const b0 = blankItem(); Object.assign(m.page, { width: b0.page.width, minH: b0.page.minH, art: b0.page.art, lore: b0.page.lore, block: b0.page.block }); change({ sync: true }); break; }
     case 'sp-add': case 'sp-del': spellsClick(act, b); break;
     case 'skill': { const k = b.dataset.k; const v = ((m.skills[k] || 0) + 1) % 3; if (v) m.skills[k] = v; else delete m.skills[k]; change(); break; }
-    case 'art-upload': $('#file-art').click(); break;
-    case 'art-fit': if (m.art.src) { Object.assign(m.art, { zoom: coverZoom(m), x: 50, y: 50 }); change({ sync: true }); } break;
+    case 'art-lock': m.art.locked = !m.art.locked; change({ sync: true }); toast(m.art.locked ? '🔒 Арт закреплён' : 'Арт откреплён'); break;
+    case 'art-upload': if (artLocked()) break; $('#file-art').click(); break;
+    case 'art-fit': if (artLocked()) break; if (m.art.src) { Object.assign(m.art, { zoom: coverZoom(m), x: 50, y: 50 }); change({ sync: true }); } break;
     case 'art-seed': m.art.seed = 1 + Math.floor(Math.random() * 999); change(); break;
-    case 'art-del': Object.assign(m.art, { src: '', thumb: '' }); change({ sync: true }); break;
+    case 'art-del': if (artLocked()) break; Object.assign(m.art, { src: '', thumb: '' }); change({ sync: true }); break;
     case 'lore-add': m.lore.push({ id: uid(), style: m.lore.length ? 'h2' : 'h1', title: '', text: '' }); renderLore(); change(); $$('#lore-list input').at(-1)?.focus(); break;
     case 'lore-del': { const id = b.closest('.lore-item').dataset.id; m.lore = m.lore.filter(l => l.id !== id); renderLore(); change(); break; }
     case 'layout-reset': {
@@ -709,9 +733,9 @@ function initDnd() {
 
 /* ---- всплывающее меню ---- */
 function popMenu(anchor, items) {
-  const p = $('#pop');
+  const p = $('#pop'); p.classList.remove('pk');
   if (!items.length) { toast('Шаблонов для этого раздела нет'); return; }
-  p.innerHTML = items.map((it, i) => `<button data-i="${i}">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('');
+  p.innerHTML = items.map((it, i) => `<button data-i="${i}"${it.cls ? ` class="${it.cls}"` : ''}>${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('');
   p.hidden = false;
   const r = anchor.getBoundingClientRect();
   p.style.left = Math.min(r.left, innerWidth - p.offsetWidth - 10) + 'px';
@@ -912,7 +936,9 @@ function dmgPanel() {
 
 /* ================= АРТ ================= */
 function coverZoom(m) { const f = posOf(m, 'art'); return Math.round(100 * Math.max(1, (f.h / f.w) / (m.art.ar || 1))); }
+const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в разделе «Обложка и лор»'); return true; };
 async function setArtFromFile(file) {
+  if (artLocked()) return;
   try {
     const d = await processImageFile(file);
     const m = S.cur; Object.assign(m.art, d); Object.assign(m.art, { zoom: coverZoom(m), x: 50, y: 50 });
@@ -931,6 +957,7 @@ function initStage() {
     const key = el.dataset.el, m = S.cur, z = S.zoom, handle = e.target.closest('.h');
     let mode = handle ? (handle.classList.contains('h-rb') ? 'rb' : 'r') : (e.shiftKey && key === 'art' && m.art.src ? 'pan' : 'move');
     if (key === 'sbw' && mode === 'move') mode = 'none';
+    if (key === 'art' && m.art.locked) mode = 'none';
     const orig = key === 'sbw' ? { w: m.layout.sbWidth } : { ...posOf(m, key) };
     const origArt = { x: m.art.x, y: m.art.y };
     const sx = e.clientX, sy = e.clientY, downTarget = e.target; let moved = false;
@@ -970,7 +997,7 @@ function initStage() {
   $('#stage-wrap').addEventListener('wheel', e => {
     if (e.ctrlKey) { e.preventDefault(); setZoom(S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); return; }
     const art = e.target.closest('[data-el="art"]');
-    if (art && S.sel === 'art' && S.cur.art.src) {
+    if (art && S.sel === 'art' && S.cur.art.src && !S.cur.art.locked) {
       e.preventDefault(); S.cur.art.zoom = Math.round(clamp(S.cur.art.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06), 10, 800));
       change({ sync: true });
     }
@@ -978,21 +1005,7 @@ function initStage() {
 }
 
 /* ================= БИБЛИОТЕКА ================= */
-function renderLib() {
-  const q = S.q.toLowerCase();
-  const pool = S.lib.filter(m => docKind(m) === S.kind);
-  const tags = [...new Set(pool.flatMap(m => m.tags || []))].sort((a, b) => a.localeCompare(b, 'ru'));
-  if (S.tag && !tags.includes(S.tag)) S.tag = '';
-  $('#lib-tags').innerHTML = tags.map(t => `<button data-tag="${esc(t)}" class="${t === S.tag ? 'on' : ''}">#${esc(t)}</button>`).join('');
-  const sub = m => isItem(m) ? `${(RARITIES.find(r => r.k === m.item.rarity) || {}).ru || ''} · ${m.item.cat || '—'}` : `CR ${m.cr} · ${m.type || '—'}`;
-  const list = pool.filter(m => (!S.tag || (m.tags || []).includes(S.tag)) &&
-    (!q || [m.name, sub(m), ...(m.tags || [])].join(' ').toLowerCase().includes(q)))
-    .sort((a, b) => b.updated - a.updated);
-  $('#lib-list').innerHTML = list.map(m => `<div class="li ${m.id === S.cur?.id ? 'on' : ''}" data-id="${m.id}">
-      <div class="th" style="${m.art.thumb ? `background-image:url('${m.art.thumb}')` : ''}">${m.art.thumb ? '' : isItem(m) ? '⚔' : '☠'}</div>
-      <div><b>${esc(m.name || 'Без имени')}</b><small>${esc(sub(m))}</small></div></div>`).join('')
-    || '<p class="note" style="padding:10px">Ничего не найдено</p>';
-}
+/* renderLib и всё про папки: js/library.js */
 function loadMonster(m) {
   if (S.cur && S.cur.id !== m.id) saveNow();
   S.cur = m; S.sel = null; S.hist = [snap(m)]; S.fut = [];
@@ -1029,6 +1042,7 @@ async function importFiles(files) {
         const d = JSON.parse(await f.text());
         if (Array.isArray(d?.themes)) { const n0 = USER_THEMES.length; d.themes.forEach(adoptTheme); if (!d.library && !d.templates) { toast(`Добавлено тем: ${USER_THEMES.length - n0}`); continue; } }
         if (d?.templates) { const n = mergeTemplates(d.templates); if (!d.library) { toast(`Добавлено шаблонов: ${n}`); continue; } }
+        if (d?.folders) mergeFolders(d.folders);
         const arr = Array.isArray(d?.library) ? d.library : Array.isArray(d) ? d : [d];
         let n = 0; for (const x of arr) { if (importOne(x, arr.length === 1)) n++; }
         if (arr.length > 1) { renderLib(); toast(`Импортировано существ: ${n}`); }
@@ -1101,13 +1115,13 @@ function handleExport(kind) {
   else if (kind === 'pdf-page') exportPdf('page');
   else if (kind === 'pdf-block') exportPdf('block');
   else if (kind === 'print') doPrint();
-  else if (kind === 'lib') download(new Blob([JSON.stringify({ app: 'monster-forge', library: S.lib, templates: S.tpl, themes: USER_THEMES })], { type: 'application/json' }), `библиотека-существ-${new Date().toISOString().slice(0, 10)}.json`);
+  else if (kind === 'lib') download(new Blob([JSON.stringify({ app: 'monster-forge', library: S.lib, folders: S.folders, templates: S.tpl, themes: USER_THEMES })], { type: 'application/json' }), `библиотека-существ-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
 /* ================= СТАРТ ================= */
 async function init() {
   const st = document.createElement('style'); st.textContent = PREVIEW_CSS; document.head.appendChild(st);
-  loadUserThemes(); refreshThemeCss(); fillThemeSelect(); loadDmgColors(); initSpellAutocomplete();
+  loadUserThemes(); refreshThemeCss(); fillThemeSelect(); loadDmgColors(); initSpellAutocomplete(); initLibrary();
   $('#btn-theme-edit').onclick = () => openThemeEditor();
   document.body.classList.add('ui-new'); localStorage.removeItem('mf.ui');
 
@@ -1171,18 +1185,7 @@ async function init() {
   // библиотека
   $('#lib-q').oninput = e => { S.q = e.target.value; renderLib(); };
   $('#lib-tags').onclick = e => { const t = e.target.dataset.tag; if (t == null) return; S.tag = S.tag === t ? '' : t; renderLib(); };
-  $('#lib-list').onclick = e => { const li = e.target.closest('.li'); if (li && li.dataset.id !== S.cur.id) loadMonster(S.lib.find(m => m.id === li.dataset.id)); };
   $('#lib-new').onclick = () => { addMonster(newOfKind(S.kind)); focusField('name'); $('[data-f="name"]').select(); };
-  $('#lib-dup').onclick = () => { const m = normalize(JSON.parse(JSON.stringify(S.cur))); m.id = uid(); m.name += ' (копия)'; m.created = m.updated = Date.now(); addMonster(m); toast('Создана копия'); };
-  $('#lib-del').onclick = async () => {
-    const m = S.cur;
-    if (!confirm(`Удалить «${m.name}» из библиотеки?\nЭто действие нельзя отменить. Если сомневаетесь, сначала сделайте Экспорт → JSON.`)) return;
-    S.lib = S.lib.filter(x => x.id !== m.id); await DB.del(m.id);
-    const k = docKind(m); S.cur = null;
-    const nx = pickOfKind(k);
-    if (nx) loadMonster(nx); else addMonster(newOfKind(k));
-    toast('Удалено');
-  };
 
   // файлы: перетаскивание и вставка
   let dragDepth = 0; const ov = $('#drop-ov');
@@ -1203,7 +1206,7 @@ async function init() {
     if (inField || !$('#modal').hidden) return;
     if (e.ctrlKey && e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); undo(); }
     else if (e.ctrlKey && (e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey))) { e.preventDefault(); redo(); }
-    else if (S.sel && posOf(S.cur, S.sel) && e.key.startsWith('Arrow')) {
+    else if (S.sel && posOf(S.cur, S.sel) && e.key.startsWith('Arrow') && !(S.sel === 'art' && S.cur.art.locked)) {
       e.preventDefault(); const d = e.shiftKey ? 10 : 1, p = posOf(S.cur, S.sel);
       if (e.key === 'ArrowLeft') p.x -= d; if (e.key === 'ArrowRight') p.x += d; if (e.key === 'ArrowUp') p.y -= d; if (e.key === 'ArrowDown') p.y += d;
       change();
@@ -1213,4 +1216,5 @@ async function init() {
   initUpdates();
 }
 
-init();
+// library.js подключается после app.js, поэтому стартуем, когда загружены все скрипты
+document.addEventListener('DOMContentLoaded', init);

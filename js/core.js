@@ -80,7 +80,7 @@ function blankMonster() {
     vuln: '', res: '', imm: '', condImm: '', senses: '', languages: '', cr: '1', showPb: false, passInsight: true, passInvest: true,
     sections: { traits: [], actions: [], bonus: [], reactions: [], legendary: [], lair: [] },
     legendaryCount: 3, legendaryIntro: '', lairIntro: '',
-    art: { src: '', thumb: '', ar: 1, zoom: 100, x: 50, y: 50, edge: 'brush', soft: 50, sides: 'rb', seed: 3, edgeV: 2, credit: '' },
+    art: { src: '', thumb: '', ar: 1, zoom: 100, x: 50, y: 50, edge: 'brush', soft: 50, sides: 'rb', seed: 3, edgeV: 2, credit: '', locked: false },
     lore: [],
     spells: { on: false, kind: 'slots', ab: 'int', level: 5, cls: '', name: '', section: '', pos: 'end', note: '',
       slotRows: [{ lvl: 0, slots: '', spells: '' }, { lvl: 1, slots: '', spells: '' }],
@@ -446,7 +446,7 @@ function pageEls(m, ed, which) {
     h += `<div class="pg-el pg-art" data-el="art" data-focus="art" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;${m.art.src ? artMaskStyle(m.art) : ''}">` +
       (m.art.src ? `<img class="art-img" src="${m.art.src}" style="width:${m.art.zoom}%;left:${m.art.x}%;top:${m.art.y}%" draggable="false" alt="">`
         : `<div class="art-ph">Перетащите сюда картинку<br>или вставьте Ctrl+V</div>`) +
-      (m.art.credit ? `<div class="pg-credit">${esc(m.art.credit)}</div>` : '') + (ed ? '<i class="h h-rb"></i>' : '') + '</div>';
+      (m.art.credit ? `<div class="pg-credit">${esc(m.art.credit)}</div>` : '') + (ed && !m.art.locked ? '<i class="h h-rb"></i>' : '') + (ed && m.art.locked ? '<i class="art-lock-badge" title="Арт закреплён">🔒</i>' : '') + '</div>';
   }
   if (which.includes('lore') && L.showLore && (m.lore.length || ed)) {
     const a = P('lore');

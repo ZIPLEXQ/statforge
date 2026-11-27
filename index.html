@@ -2,17 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Гримуар Мастера — конструктор статблоков D&amp;D</title>
+<title>Master's Grimoire — конструктор статблоков D&amp;D</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=1.2.0">
-<link rel="stylesheet" href="css/ui-new.css?v=1.2.0">
+<link rel="stylesheet" href="css/app.css?v=1.3.0-dev2">
+<link rel="stylesheet" href="css/ui-new.css?v=1.3.0-dev2">
 </head>
 <body class="ui-new">
 <header class="top">
-  <div class="brand"><span class="logo">⚒</span><img class="logo-d20" src="icons/logo-64.png" alt=""> <span class="brand-t">Гримуар Мастера</span></div>
+  <div class="brand"><span class="logo">⚒</span><img class="logo-d20" src="icons/logo-64.png" alt=""> <span class="brand-t">Master's Grimoire</span></div>
   <div class="grp">
     <button id="btn-undo" class="icon" title="Отменить (Ctrl+Z)">↶</button>
     <button id="btn-redo" class="icon" title="Повторить (Ctrl+Y)">↷</button>
@@ -64,11 +64,13 @@
       <button id="lib-new" class="primary icon" title="Новое существо">+</button>
     </div>
     <div class="lib-tags" id="lib-tags"></div>
-    <div class="lib-list" id="lib-list"></div>
-    <div class="lib-foot">
-      <button id="lib-dup" title="Создать копию текущего">Дублировать</button>
-      <button id="lib-del" class="danger" title="Удалить текущее">Удалить</button>
+    <div class="lib-tools">
+      <button id="lib-folder" class="icon" title="Новая папка"></button>
+      <select id="lib-sort" title="Сортировка"></select>
+      <div class="seg mini" id="lib-size" title="Размер карточек в списке"><button data-v="s" title="Компактно">S</button><button data-v="m" title="Обычно">M</button><button data-v="l" title="Крупно">L</button></div>
     </div>
+    <div class="lib-list" id="lib-list"></div>
+    <div class="lib-resize" id="lib-resize" title="Потяните, чтобы изменить ширину. Двойной клик: вернуть как было"></div>
   </aside>
 
   <section class="editor-wrap">
@@ -86,19 +88,20 @@
 <style id="print-page"></style>
 <input type="file" id="file-import" accept=".png,.json,image/png,application/json" multiple hidden>
 <input type="file" id="file-art" accept="image/*" hidden>
-<div class="drop-ov" id="drop-ov" hidden><div>Отпустите файл<br><small>картинка станет артом · PNG/JSON из Гримуара откроется как существо</small></div></div>
+<div class="drop-ov" id="drop-ov" hidden><div>Отпустите файл<br><small>картинка станет артом · PNG/JSON из Master's Grimoire откроется как существо</small></div></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden></div>
 <div class="pop" id="pop" hidden></div>
 
-<script src="js/preview-css.js?v=1.2.0"></script>
-<script src="js/core.js?v=1.2.0"></script>
-<script src="js/io.js?v=1.2.0"></script>
-<script src="js/pdf.js?v=1.2.0"></script>
-<script src="js/themes.js?v=1.2.0"></script>
-<script src="js/tools.js?v=1.2.0"></script>
-<script src="js/items.js?v=1.2.0"></script>
-<script src="js/update.js?v=1.2.0"></script>
-<script src="js/app.js?v=1.2.0"></script>
+<script src="js/preview-css.js?v=1.3.0-dev2"></script>
+<script src="js/core.js?v=1.3.0-dev2"></script>
+<script src="js/io.js?v=1.3.0-dev2"></script>
+<script src="js/pdf.js?v=1.3.0-dev2"></script>
+<script src="js/themes.js?v=1.3.0-dev2"></script>
+<script src="js/tools.js?v=1.3.0-dev2"></script>
+<script src="js/items.js?v=1.3.0-dev2"></script>
+<script src="js/update.js?v=1.3.0-dev2"></script>
+<script src="js/app.js?v=1.3.0-dev2"></script>
+<script src="js/library.js?v=1.3.0-dev2"></script>
 </body>
 </html>

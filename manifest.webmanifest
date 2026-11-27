@@ -1,6 +1,6 @@
 {
-  "name": "Гримуар Мастера",
-  "short_name": "Гримуар",
+  "name": "Master's Grimoire",
+  "short_name": "Grimoire",
   "description": "Конструктор статблоков существ и карточек предметов для D&D 5e",
   "lang": "ru",
   "start_url": "./",

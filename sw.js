@@ -1,10 +1,10 @@
 /* Service worker: приложение работает офлайн, новая версия ставится по кнопке «Обновить». */
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const CACHE = 'forge-' + VERSION;
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'version.json',
   'css/app.css', 'css/ui-new.css',
-  'js/preview-css.js', 'js/core.js', 'js/io.js', 'js/pdf.js', 'js/themes.js', 'js/tools.js', 'js/items.js', 'js/update.js', 'js/app.js',
+  'js/preview-css.js', 'js/core.js', 'js/io.js', 'js/pdf.js', 'js/themes.js', 'js/tools.js', 'js/items.js', 'js/update.js', 'js/app.js', 'js/library.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-64.png',
 ];
 

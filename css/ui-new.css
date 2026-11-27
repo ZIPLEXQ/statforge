@@ -186,3 +186,100 @@ body.ui-new .upd-bar{background:#121216ee;backdrop-filter:blur(10px);border-colo
 body.ui-new .upd-main b{color:#fff}
 body.ui-new .upd-main button.primary{border-radius:999px}
 body.ui-new img.logo-d20{border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px #38d6ae55)}
+/* ---- свои чекбоксы: одинаковые в любом состоянии, ничего не прыгает ---- */
+body.ui-new input[type=checkbox]{-webkit-appearance:none;appearance:none;width:16px;height:16px;min-width:16px;flex:none;margin:0;padding:0;border:1.5px solid #3b3b45;border-radius:5px;background:#0c0c0f;display:inline-grid;place-content:center;cursor:pointer;vertical-align:-3px;box-shadow:none;transition:background .15s,border-color .15s}
+body.ui-new input[type=checkbox]::before{content:"";width:9px;height:9px;background:#fff;clip-path:polygon(14% 52%,0 66%,38% 100%,100% 22%,86% 8%,38% 72%);transform:scale(0);transition:transform .12s}
+body.ui-new input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+body.ui-new input[type=checkbox]:checked::before{transform:scale(1)}
+body.ui-new input[type=checkbox]:hover{border-color:#6a6a76}
+body.ui-new input[type=checkbox]:focus-visible{box-shadow:0 0 0 3px #e2333d40}
+body.ui-new .chk{display:flex;align-items:center;gap:8px}
+/* ряд «спас» под характеристиками: фиксированная сетка */
+body.ui-new .ab label{display:grid;grid-template-columns:14px auto 2.4em;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:10.5px}
+body.ui-new .ab label input[type=checkbox]{width:14px;height:14px;min-width:14px;border-radius:4px}
+body.ui-new .ab label input[type=checkbox]::before{width:8px;height:8px}
+body.ui-new .ab label em{text-align:left;font-variant-numeric:tabular-nums}
+
+/* ---- окно выбора вариантов (урон, состояния, языки) ---- */
+body.ui-new .pop.pk{width:360px;max-width:calc(100vw - 20px);padding:0;display:flex;flex-direction:column;max-height:min(70vh,560px);overflow:hidden}
+.pop.pk .pk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px 8px}
+.pop.pk .pk-head b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#bba27a;font-weight:700}
+.pop.pk .pk-head em{font-style:normal;font-size:11.5px;color:var(--gem,#38d6ae)}
+.pop.pk .pk-q{margin:0 12px 8px;width:auto;border-radius:999px;padding:6px 12px;font-size:13px}
+.pop.pk .pk-body{overflow:auto;padding:2px 12px 10px;flex:1}
+.pop.pk .pk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pop.pk button.pk-chip{display:inline-flex;width:auto;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid #2c2c34;background:#1a1a20;color:#c9c5bd;font-size:12.5px;line-height:1.2;transition:background .12s,border-color .12s,color .12s}
+.pop.pk button.pk-chip:hover{border-color:#4a4a55;color:#fff;background:#202027}
+.pop.pk button.pk-chip.on{background:#e2333d26;border-color:#e2333d99;color:#fff}
+.pop.pk button.pk-chip.on::before{content:"";width:8px;height:8px;background:#ff8f95;clip-path:polygon(14% 52%,0 66%,38% 100%,100% 22%,86% 8%,38% 72%)}
+.pop.pk .pk-rows{margin-top:10px;display:flex;flex-direction:column;gap:2px;border-top:1px solid #23232a;padding-top:8px}
+.pop.pk button.pk-row{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:9px;color:#c9c5bd;font-size:12.5px;line-height:1.35;text-align:left}
+.pop.pk button.pk-row:hover{background:#1c1c22;color:#fff}
+.pop.pk .pk-box{flex:none;width:15px;height:15px;margin-top:1px;border-radius:5px;border:1.5px solid #3b3b45;display:grid;place-content:center;transition:.12s}
+.pop.pk .pk-box::before{content:"";width:8px;height:8px;background:#fff;clip-path:polygon(14% 52%,0 66%,38% 100%,100% 22%,86% 8%,38% 72%);transform:scale(0);transition:transform .12s}
+.pop.pk button.pk-row.on{color:#fff}
+.pop.pk button.pk-row.on .pk-box{background:var(--acc,#e2333d);border-color:var(--acc,#e2333d)}
+.pop.pk button.pk-row.on .pk-box::before{transform:scale(1)}
+.pop.pk .pk-note{margin-top:10px;font-size:11.5px;color:#8d8a84}
+.pop.pk .pk-foot{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-top:1px solid #23232a;background:#111115}
+.pop.pk .pk-foot button{width:auto;padding:6px 14px;border-radius:999px;font-size:12.5px;border:1px solid #2c2c34;background:transparent;color:#a9a59d}
+.pop.pk .pk-foot button:hover{color:#fff;border-color:#4a4a55}
+.pop.pk .pk-foot button.primary{background:linear-gradient(180deg,#e2333d,#b3222b);border-color:transparent;color:#fff;font-weight:600}
+body.ui-new .ab{container-type:inline-size}
+body.ui-new .ab label{grid-template-columns:14px auto auto;max-width:100%;overflow:hidden}
+body.ui-new .ab label em{min-width:2.1em}
+@container (max-width:76px){ body.ui-new .ab label .sv-t{display:none} }
+.pop.pk button.pk-row span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+
+/* ===== библиотека: инструменты, папки, меню, размеры ===== */
+body.ui-new .app{grid-template-columns:var(--lib-w,250px) 520px 1fr}
+body.ui-new .lib{position:relative;min-width:0}
+.lib-resize{position:absolute;top:0;right:-3px;width:6px;height:100%;cursor:col-resize;z-index:5}
+.lib-resize:hover,body.resizing .lib-resize{background:linear-gradient(90deg,transparent 2px,#e2333d88 2px,#e2333d88 4px,transparent 4px)}
+body.resizing{cursor:col-resize;user-select:none}
+.lib-tools{display:flex;align-items:center;gap:6px;padding:0 12px 8px}
+.lib-tools #lib-folder{width:32px;height:30px;padding:0;display:grid;place-items:center;flex:none;border-radius:10px}
+.lib-tools #lib-folder svg{width:17px;height:17px}
+.lib-tools #lib-sort{flex:1;min-width:0;padding:5px 26px 5px 10px;font-size:12px;border-radius:999px}
+.lib-tools .seg.mini{flex:none}
+.lib-tools .seg.mini button{padding:3px 8px;font-size:11px}
+body.ui-new .lib-list{padding:0 8px 12px}
+/* карточка в списке */
+body.ui-new .li{position:relative;padding-right:30px}
+body.ui-new .li .li-t{min-width:0;flex:1}
+body.ui-new .li b{max-width:none}
+body.ui-new .li small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-more{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;padding:0;border:0;border-radius:8px;background:transparent;color:#8d8a84;font-size:16px;line-height:1;opacity:0;transition:opacity .12s}
+.li:hover .li-more,.li.on .li-more,.fold-h:hover .li-more{opacity:1}
+.li-more:hover{background:#26262d;color:#fff}
+.li.dragging,.fold.dragging{opacity:.45}
+/* размеры S / M / L */
+.lib-list.sz-s .li{padding-top:4px;padding-bottom:4px;gap:8px;margin-bottom:1px}
+.lib-list.sz-s .li .th{width:28px;height:28px;border-radius:8px;font-size:13px}
+.lib-list.sz-s .li b{font-size:12.5px}
+.lib-list.sz-s .li small{font-size:10.5px}
+.lib-list.sz-l .li .th{width:68px;height:68px;border-radius:14px}
+.lib-list.sz-l .li b{font-size:14.5px;white-space:normal;line-height:1.2}
+.lib-list.sz-l .li small{font-size:12px;margin-top:3px}
+/* папки */
+.fold{margin-bottom:4px;border-radius:14px;border:1px solid transparent;transition:border-color .12s,background .12s}
+.fold-h{position:relative;display:flex;align-items:center;gap:7px;padding:7px 32px 7px 8px;border-radius:12px;cursor:pointer;user-select:none;color:#d8d4cc}
+.fold-h:hover{background:#141418}
+.fold-car{width:0;height:0;border-left:5px solid #8d8a84;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s;flex:none}
+.fold.open .fold-car{transform:rotate(90deg)}
+.fold-ico{display:grid;color:#bba27a;flex:none}
+.fold-ico svg{width:16px;height:16px}
+.fold-n{flex:1;min-width:0;font-weight:650;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold-h em{font-style:normal;font-size:11px;color:#8d8a84;background:#1a1a20;border-radius:999px;padding:0 7px;line-height:18px}
+.fold-h em:empty{display:none}
+.fold-in{flex:1;min-width:0;padding:3px 8px!important;font-size:13px;border-radius:8px!important}
+.fold-b{padding:2px 0 4px 12px;margin-left:10px;border-left:1px solid #23232a}
+.fold-empty{margin:4px 6px 6px;font-size:11.5px;color:#6f6c66;font-style:italic}
+.fold-loose{min-height:16px;border-radius:14px;border:1px solid transparent;padding-bottom:6px}
+.loose-h{padding:10px 8px 4px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6f6c66}
+.fold.drop-in,.fold-loose.drop-in{border-color:#38d6ae99;background:#38d6ae0f}
+.fold.drop-before{box-shadow:0 -2px 0 #38d6ae}
+.fold.drop-after{box-shadow:0 2px 0 #38d6ae}
+/* опасные пункты меню */
+.pop button.danger{color:#ff8f95}
+.pop button.danger:hover{background:#e2333d22;color:#fff}
