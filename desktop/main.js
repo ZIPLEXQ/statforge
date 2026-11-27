@@ -1,0 +1,70 @@
+/* Кузница чудовищ: настольная версия (Electron).
+   Показывает те же файлы, что и сайт, а обновляется через GitHub Releases. */
+const { app, BrowserWindow, shell, ipcMain, Menu } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+// данные приложения храним в своей папке, а не в профиле браузера
+app.setName('Кузница чудовищ');
+if (!app.requestSingleInstanceLock()) { app.quit(); }
+
+const webRoot = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..');
+let win = null;
+let updater = null;
+
+function createWindow() {
+  const statePath = path.join(app.getPath('userData'), 'window.json');
+  let st = { width: 1500, height: 900, maximized: true };
+  try { st = { ...st, ...JSON.parse(fs.readFileSync(statePath, 'utf8')) }; } catch { }
+  win = new BrowserWindow({
+    width: st.width, height: st.height, x: st.x, y: st.y, minWidth: 1000, minHeight: 640,
+    backgroundColor: '#0a0a0c', title: 'Кузница чудовищ', show: false,
+    icon: path.join(webRoot, 'icons', 'icon-512.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: true },
+  });
+  Menu.setApplicationMenu(null);
+  if (st.maximized) win.maximize();
+  win.once('ready-to-show', () => win.show());
+  win.loadFile(path.join(webRoot, 'index.html'));
+
+  // ссылки открываем в обычном браузере
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (/^https?:/.test(url)) { e.preventDefault(); shell.openExternal(url); } });
+  // F12 и Ctrl+R на случай поломки
+  win.webContents.on('before-input-event', (e, inp) => {
+    if (inp.type !== 'keyDown') return;
+    if (inp.key === 'F12') win.webContents.toggleDevTools();
+    if (inp.key === 'F5' || (inp.control && inp.key.toLowerCase() === 'r')) win.webContents.reload();
+  });
+  const saveState = () => {
+    try {
+      const b = win.getNormalBounds();
+      fs.writeFileSync(statePath, JSON.stringify({ ...b, maximized: win.isMaximized() }));
+    } catch { }
+  };
+  win.on('close', saveState);
+  win.on('closed', () => { win = null; });
+}
+
+function initUpdater() {
+  if (!app.isPackaged) return;
+  try { ({ autoUpdater: updater } = require('electron-updater')); } catch { return; }
+  updater.autoDownload = true;
+  updater.autoInstallOnAppQuit = true;
+  const send = (ch, data) => win && win.webContents.send(ch, data);
+  updater.on('update-available', info => send('upd:available', { version: info.version }));
+  updater.on('download-progress', p => send('upd:progress', { percent: Math.round(p.percent) }));
+  updater.on('update-downloaded', info => send('upd:ready', { version: info.version, notes: info.releaseNotes }));
+  updater.on('error', e => console.warn('updater', e && e.message));
+  const check = () => updater.checkForUpdates().catch(() => { });
+  setTimeout(check, 4000);
+  setInterval(check, 30 * 60 * 1000);
+}
+
+ipcMain.handle('app:version', () => app.getVersion());
+ipcMain.handle('upd:install', () => { if (updater) updater.quitAndInstall(false, true); });
+ipcMain.handle('upd:check', () => updater ? updater.checkForUpdates().then(() => true).catch(() => false) : false);
+
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.whenReady().then(() => { createWindow(); initUpdater(); });
+app.on('window-all-closed', () => app.quit());

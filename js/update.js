@@ -4,7 +4,7 @@
    В папке, открытой с диска, приложение сверяет свою версию с сайтом и предлагает открыть сайт или скачать архив. */
 'use strict';
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 const UPDATE = {
   pages: 'https://ziplexq.github.io/statforge/',
   repo: 'https://github.com/ZIPLEXQ/statforge',
@@ -38,6 +38,19 @@ function showUpdateBar({ version, notes, buttons }) {
 }
 
 async function initUpdates() {
+  // программа для ПК: обновление скачивается в фоне, кнопка перезапускает на новой версии
+  if (window.forgeDesktop) {
+    const D = window.forgeDesktop;
+    D.on('upd:available', d => toast(`Скачиваю новую версию ${d.version}…`, 4000));
+    D.on('upd:ready', async d => {
+      const info = await fetchVersionInfo(UPDATE.pages);
+      showUpdateBar({
+        version: d.version, notes: info && info.version === d.version ? info.notes : null,
+        buttons: [{ label: 'Обновить', fn: async () => { try { await saveNow(); } catch { } D.install(); } }],
+      });
+    });
+    return;
+  }
   const online = location.protocol === 'https:' || localStorage.getItem('mf.swtest') === '1';
   if (online && 'serviceWorker' in navigator) {
     let reloading = false;

@@ -2,3 +2,5 @@
 *.zip
 Thumbs.db
 desktop.ini
+node_modules/
+desktop/dist/
