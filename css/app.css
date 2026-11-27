@@ -330,12 +330,14 @@ input[type=range]{padding:0;accent-color:var(--ui-gold)}
 .ab label .sv-t{margin-right:2px}
 /* замок арта */
 .art-drop .pv-wrap{position:relative;flex:none}
-.art-lock{position:absolute;top:-7px;right:-7px;width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;background:#16161b;border:1px solid #3a3a44;color:#9a968e;box-shadow:0 2px 8px #0008;cursor:pointer}
-.art-lock svg{width:14px;height:14px}
-.art-lock .shackle{transform:translate(3px,-1px) rotate(14deg);transform-origin:16px 11px;transition:transform .15s}
-.art-lock:hover{color:#fff;border-color:#6a6a76}
-.art-lock.on{background:#38d6ae;border-color:#38d6ae;color:#0b1f1a}
-.art-lock.on .shackle{transform:none}
-.art-locked .art-drop .btns button:not(.art-lock),.art-locked input[data-bind^="art.zoom"],.art-locked input[data-bind="art.x"],.art-locked input[data-bind="art.y"]{opacity:.35;pointer-events:none}
-.art-lock-badge{position:absolute;top:8px;left:8px;font-style:normal;font-size:13px;line-height:1;padding:5px 6px;border-radius:8px;background:#000a;pointer-events:none}
 .pg-art{position:absolute}
+/* замок арта на листе (только в редакторе, в экспорт не попадает) */
+button.art-lock{position:absolute;top:10px;left:10px;z-index:3;width:30px;height:30px;min-width:0;padding:0!important;margin:0;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:#0b0b0ecc;border:1px solid #ffffff2a;color:#d8d4cc;box-shadow:0 2px 10px #0009;cursor:pointer;opacity:0;transition:opacity .15s,background .15s,color .15s}
+button.art-lock svg{width:15px;height:15px;display:block}
+button.art-lock .shackle{transform:translate(3px,-1px) rotate(14deg);transform-origin:16px 11px;transition:transform .15s}
+.pg-art:hover button.art-lock,.pg-art.sel button.art-lock,button.art-lock.on{opacity:1}
+button.art-lock:hover{background:#000;color:#fff}
+button.art-lock.on{background:#38d6ae;border-color:#38d6ae;color:#0b1f1a}
+button.art-lock.on .shackle{transform:none}
+.lock-note{display:none;color:#38d6ae!important}
+.art-locked .lock-note{display:block}

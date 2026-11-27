@@ -495,12 +495,13 @@ function buildForm() {
 const ART_CARD_HTML = () => `
 ${cardHead('art')}<div class="body grid">
     <div class="art-drop" data-f="art">
-      <div class="pv-wrap"><div class="pv" id="art-pv"></div><button type="button" class="art-lock" data-act="art-lock" title="Закрепить арт: нельзя случайно сдвинуть, заменить или удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
+      <div class="pv-wrap"><div class="pv" id="art-pv"></div></div>
       <div class="btns">
         <button data-act="art-upload" class="primary">Загрузить арт</button>
         <button data-act="art-fit" title="Заполнить рамку картинкой">Заполнить рамку</button>
         <button data-act="art-del" class="danger">Убрать</button>
         <p class="note">Можно перетащить файл в окно или вставить через Ctrl+V.</p>
+        <p class="note lock-note">🔒 Арт закреплён. Чтобы менять его, откройте замок в углу картинки на листе.</p>
       </div>
     </div>
     <label class="fld s2"><span>Масштаб</span><input type="range" min="10" max="500" step="1" data-bind="art.zoom" data-type="num"></label>
@@ -529,7 +530,7 @@ function fillForm() {
   });
   const li = $('#leg-intro'); if (li) li.placeholder = defaultLegIntro(m);
   const mo = $('#meta-ovr'); if (mo) mo.placeholder = 'Авто: ' + autoMeta(m);
-  { const lk = !!m.art.locked; $('#card-art')?.classList.toggle('art-locked', lk); const b = $('[data-act="art-lock"]'); if (b) { b.classList.toggle('on', lk); b.title = lk ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'; } }
+  $('#card-art')?.classList.toggle('art-locked', !!m.art.locked);
   $('#art-pv').style.backgroundImage = m.art.thumb || m.art.src ? `url("${m.art.thumb || m.art.src}")` : '';
   $$('#editor textarea').forEach(autosize);
 }
@@ -675,7 +676,6 @@ function onClick(e) {
     case 'item-layout-reset': { const b0 = blankItem(); Object.assign(m.page, { width: b0.page.width, minH: b0.page.minH, art: b0.page.art, lore: b0.page.lore, block: b0.page.block }); change({ sync: true }); break; }
     case 'sp-add': case 'sp-del': spellsClick(act, b); break;
     case 'skill': { const k = b.dataset.k; const v = ((m.skills[k] || 0) + 1) % 3; if (v) m.skills[k] = v; else delete m.skills[k]; change(); break; }
-    case 'art-lock': m.art.locked = !m.art.locked; change({ sync: true }); toast(m.art.locked ? '🔒 Арт закреплён' : 'Арт откреплён'); break;
     case 'art-upload': if (artLocked()) break; $('#file-art').click(); break;
     case 'art-fit': if (artLocked()) break; if (m.art.src) { Object.assign(m.art, { zoom: coverZoom(m), x: 50, y: 50 }); change({ sync: true }); } break;
     case 'art-seed': m.art.seed = 1 + Math.floor(Math.random() * 999); change(); break;
@@ -936,7 +936,7 @@ function dmgPanel() {
 
 /* ================= АРТ ================= */
 function coverZoom(m) { const f = posOf(m, 'art'); return Math.round(100 * Math.max(1, (f.h / f.w) / (m.art.ar || 1))); }
-const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в разделе «Обложка и лор»'); return true; };
+const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в углу картинки на листе'); return true; };
 async function setArtFromFile(file) {
   if (artLocked()) return;
   try {
@@ -952,6 +952,11 @@ function initStage() {
   const st = $('#stage');
   st.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
+    if (e.target.closest('[data-artlock]')) {
+      e.preventDefault(); e.stopPropagation();
+      S.cur.art.locked = !S.cur.art.locked; change({ sync: true });
+      toast(S.cur.art.locked ? '🔒 Арт закреплён' : 'Арт откреплён'); return;
+    }
     const el = e.target.closest('[data-el]');
     if (!el) { if (S.sel) { S.sel = null; markSel(); } return; }
     const key = el.dataset.el, m = S.cur, z = S.zoom, handle = e.target.closest('.h');

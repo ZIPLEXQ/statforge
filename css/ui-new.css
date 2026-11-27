@@ -283,3 +283,5 @@ body.ui-new .li small{display:block;white-space:nowrap;overflow:hidden;text-over
 /* опасные пункты меню */
 .pop button.danger{color:#ff8f95}
 .pop button.danger:hover{background:#e2333d22;color:#fff}
+.li-more{display:grid;place-items:center}.li-more svg{width:16px;height:16px;display:block}
+body.ui-new button.li-more{width:26px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;box-sizing:border-box}body.ui-new button.li-more:hover{background:#26262d}

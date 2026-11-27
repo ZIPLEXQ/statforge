@@ -426,6 +426,7 @@ function artMaskStyle(art) {
 }
 
 /* ---------- страница ---------- */
+const ART_LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 function loreHtml(m) {
   const ctx = { m, c: calc(m) };
   return m.lore.map(l => {
@@ -446,7 +447,7 @@ function pageEls(m, ed, which) {
     h += `<div class="pg-el pg-art" data-el="art" data-focus="art" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;${m.art.src ? artMaskStyle(m.art) : ''}">` +
       (m.art.src ? `<img class="art-img" src="${m.art.src}" style="width:${m.art.zoom}%;left:${m.art.x}%;top:${m.art.y}%" draggable="false" alt="">`
         : `<div class="art-ph">Перетащите сюда картинку<br>или вставьте Ctrl+V</div>`) +
-      (m.art.credit ? `<div class="pg-credit">${esc(m.art.credit)}</div>` : '') + (ed && !m.art.locked ? '<i class="h h-rb"></i>' : '') + (ed && m.art.locked ? '<i class="art-lock-badge" title="Арт закреплён">🔒</i>' : '') + '</div>';
+      (m.art.credit ? `<div class="pg-credit">${esc(m.art.credit)}</div>` : '') + (ed && !m.art.locked ? '<i class="h h-rb"></i>' : '') + (ed && m.art.src ? `<button type="button" class="art-lock${m.art.locked ? ' on' : ''}" data-artlock title="${m.art.locked ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'}">${ART_LOCK_SVG}</button>` : '') + '</div>';
   }
   if (which.includes('lore') && L.showLore && (m.lore.length || ed)) {
     const a = P('lore');

@@ -4,6 +4,7 @@
 'use strict';
 
 const LIB_SORTS = [['updated', 'Сначала недавние'], ['name', 'По имени'], ['power', 'По CR / редкости']];
+const ICO_DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
 const ICO_FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 const ICO_FOLDER_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg>';
 
@@ -43,7 +44,7 @@ function liHtml(m) {
   return `<div class="li ${m.id === S.cur?.id ? 'on' : ''}" data-id="${m.id}" draggable="true">
       <div class="th" style="${m.art.thumb ? `background-image:url('${m.art.thumb}')` : ''}">${m.art.thumb ? '' : isItem(m) ? '⚔' : '☠'}</div>
       <div class="li-t"><b>${esc(m.name || 'Без имени')}</b><small>${esc(libSub(m))}</small></div>
-      <button type="button" class="li-more" data-more title="Действия (или правый клик)">⋯</button></div>`;
+      <button type="button" class="li-more" data-more title="Действия (или правый клик)">${ICO_DOTS}</button></div>`;
 }
 function folderHtml(f, items, filtering) {
   const open = filtering || f.open !== false;
@@ -52,7 +53,7 @@ function folderHtml(f, items, filtering) {
     : `<span class="fold-n">${esc(f.name)}</span>`;
   return `<div class="fold${open ? ' open' : ''}" data-fid="${f.id}">
     <div class="fold-h" draggable="${S.renaming === f.id ? 'false' : 'true'}"><i class="fold-car"></i><i class="fold-ico">${ICO_FOLDER}</i>${name}<em>${items.length || ''}</em>
-      <button type="button" class="li-more" data-fmore title="Папка: переименовать, удалить">⋯</button></div>
+      <button type="button" class="li-more" data-fmore title="Папка: переименовать, удалить">${ICO_DOTS}</button></div>
     ${open ? `<div class="fold-b">${items.map(liHtml).join('') || '<p class="fold-empty">Перетащите сюда существ</p>'}</div>` : ''}</div>`;
 }
 
