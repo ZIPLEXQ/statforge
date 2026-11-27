@@ -292,7 +292,7 @@ function openThemeEditor() {
         inp.click(); break;
       }
       case 'imgdel': { const tt = editable(); tt[b.dataset.key] = ''; commit(true); break; }
-      case 'exp': download(new Blob([JSON.stringify({ app: 'monster-forge', themes: USER_THEMES }, null, 1)], { type: 'application/json' }), 'темы-кузницы.json'); break;
+      case 'exp': download(new Blob([JSON.stringify({ app: 'monster-forge', themes: USER_THEMES }, null, 1)], { type: 'application/json' }), 'темы-гримуара.json'); break;
       case 'imp': {
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
         inp.onchange = async () => {

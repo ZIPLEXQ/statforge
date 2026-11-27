@@ -306,9 +306,6 @@ input[type=range]{padding:0;accent-color:var(--ui-gold)}
 .logo-d20{display:none}
 @media print{ #print-root .spread{display:block} #print-root .spread .pg{break-after:page} #print-root .spread .pg::after,#print-root .spread .pg::before{display:none} }
 /* подписи кнопки переключения интерфейса */
-.ui-toggle .lbl-old{display:none}
-body.ui-new .ui-toggle .lbl-new{display:none}
-body.ui-new .ui-toggle .lbl-old{display:inline}
 /* шапка: элементы не сжимаются, при нехватке места — прокрутка */
 .top{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 .top>*{flex:none}

@@ -2,17 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Кузница чудовищ — конструктор статблоков D&amp;D</title>
+<title>Гримуар Мастера — конструктор статблоков D&amp;D</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=1.1.0">
-<link rel="stylesheet" href="css/ui-new.css?v=1.1.0">
+<link rel="stylesheet" href="css/app.css?v=1.2.0">
+<link rel="stylesheet" href="css/ui-new.css?v=1.2.0">
 </head>
-<body>
+<body class="ui-new">
 <header class="top">
-  <div class="brand"><span class="logo">⚒</span><svg class="logo-d20" viewBox="0 0 32 32" aria-hidden="true"><path class="d20-f" d="M16 1.8l12.3 7.1v14.2L16 30.2 3.7 23.1V8.9z"/><path class="d20-l" d="M16 1.8l12.3 7.1v14.2L16 30.2 3.7 23.1V8.9zM16 8.5l7 12H9zM3.7 8.9L16 8.5l12.3.4M9 20.5l-5.3 2.6M23 20.5l5.3 2.6M16 30.2v-9.7M16 1.8v6.7"/><text x="16" y="17.6" text-anchor="middle">20</text></svg> <span class="brand-t">Кузница чудовищ</span></div>
+  <div class="brand"><span class="logo">⚒</span><img class="logo-d20" src="icons/logo-64.png" alt=""> <span class="brand-t">Гримуар Мастера</span></div>
   <div class="grp">
     <button id="btn-undo" class="icon" title="Отменить (Ctrl+Z)">↶</button>
     <button id="btn-redo" class="icon" title="Повторить (Ctrl+Y)">↷</button>
@@ -33,7 +33,6 @@
   </div>
   <div class="spacer"></div>
   <span class="saved" id="saved">Сохранено</span>
-  <button id="btn-ui" class="ui-toggle" title="Переключить интерфейс: новый ↔ классический (вид статблока не меняется)"><span class="lbl-new">✦ Новый вид</span><span class="lbl-old">◐ Классика</span></button>
   <button id="btn-settings" title="Настройки и шаблоны способностей">⚙ Настройки</button>
   <button id="btn-import">Импорт</button>
   <div class="menu-wrap">
@@ -87,19 +86,19 @@
 <style id="print-page"></style>
 <input type="file" id="file-import" accept=".png,.json,image/png,application/json" multiple hidden>
 <input type="file" id="file-art" accept="image/*" hidden>
-<div class="drop-ov" id="drop-ov" hidden><div>Отпустите файл<br><small>картинка станет артом · PNG/JSON из Кузницы откроется как существо</small></div></div>
+<div class="drop-ov" id="drop-ov" hidden><div>Отпустите файл<br><small>картинка станет артом · PNG/JSON из Гримуара откроется как существо</small></div></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden></div>
 <div class="pop" id="pop" hidden></div>
 
-<script src="js/preview-css.js?v=1.1.0"></script>
-<script src="js/core.js?v=1.1.0"></script>
-<script src="js/io.js?v=1.1.0"></script>
-<script src="js/pdf.js?v=1.1.0"></script>
-<script src="js/themes.js?v=1.1.0"></script>
-<script src="js/tools.js?v=1.1.0"></script>
-<script src="js/items.js?v=1.1.0"></script>
-<script src="js/update.js?v=1.1.0"></script>
-<script src="js/app.js?v=1.1.0"></script>
+<script src="js/preview-css.js?v=1.2.0"></script>
+<script src="js/core.js?v=1.2.0"></script>
+<script src="js/io.js?v=1.2.0"></script>
+<script src="js/pdf.js?v=1.2.0"></script>
+<script src="js/themes.js?v=1.2.0"></script>
+<script src="js/tools.js?v=1.2.0"></script>
+<script src="js/items.js?v=1.2.0"></script>
+<script src="js/update.js?v=1.2.0"></script>
+<script src="js/app.js?v=1.2.0"></script>
 </body>
 </html>

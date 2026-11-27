@@ -1109,10 +1109,7 @@ async function init() {
   const st = document.createElement('style'); st.textContent = PREVIEW_CSS; document.head.appendChild(st);
   loadUserThemes(); refreshThemeCss(); fillThemeSelect(); loadDmgColors(); initSpellAutocomplete();
   $('#btn-theme-edit').onclick = () => openThemeEditor();
-  // новый / классический интерфейс
-  const applyUi = v => { document.body.classList.toggle('ui-new', v === 'new'); localStorage.setItem('mf.ui', v); };
-  applyUi(localStorage.getItem('mf.ui') || 'classic');
-  $('#btn-ui').onclick = () => { applyUi(document.body.classList.contains('ui-new') ? 'classic' : 'new'); setTimeout(fitZoom, 60); };
+  document.body.classList.add('ui-new'); localStorage.removeItem('mf.ui');
 
   try { await DB.open(); S.lib = ((await DB.all()) || []).map(normalize); }
   catch (e) { console.error(e); toast('Хранилище браузера недоступно: изменения не будут сохраняться!', 6000); }

@@ -1,11 +1,11 @@
-/* Кузница чудовищ: настольная версия (Electron).
+/* Гримуар Мастера: настольная версия (Electron).
    Показывает те же файлы, что и сайт, а обновляется через GitHub Releases. */
 const { app, BrowserWindow, shell, ipcMain, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 // данные приложения храним в своей папке, а не в профиле браузера
-app.setName('Кузница чудовищ');
+app.setName('Гримуар Мастера');
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 const webRoot = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..');
@@ -18,7 +18,7 @@ function createWindow() {
   try { st = { ...st, ...JSON.parse(fs.readFileSync(statePath, 'utf8')) }; } catch { }
   win = new BrowserWindow({
     width: st.width, height: st.height, x: st.x, y: st.y, minWidth: 1000, minHeight: 640,
-    backgroundColor: '#0a0a0c', title: 'Кузница чудовищ', show: false,
+    backgroundColor: '#0a0a0c', title: 'Гримуар Мастера', show: false,
     icon: path.join(webRoot, 'icons', 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: true },
   });

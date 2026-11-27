@@ -1,7 +1,7 @@
 {
   "name": "statforge",
-  "productName": "Кузница чудовищ",
-  "version": "1.1.0",
+  "productName": "Гримуар Мастера",
+  "version": "1.2.0",
   "description": "Конструктор статблоков существ и карточек предметов для D&D 5e",
   "author": "ZIPLEXQ",
   "license": "UNLICENSED",
@@ -19,9 +19,9 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "io.github.ziplexq.statforge",
-    "productName": "Кузница чудовищ",
-    "artifactName": "StatForge-Setup-${version}.${ext}",
+    "appId": "io.github.ziplexq.mastersgrimoire",
+    "productName": "Гримуар Мастера",
+    "artifactName": "MastersGrimoire-Setup-${version}.${ext}",
     "directories": {
       "output": "dist"
     },
@@ -66,7 +66,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Кузница чудовищ"
+      "shortcutName": "Гримуар Мастера"
     },
     "publish": [
       {

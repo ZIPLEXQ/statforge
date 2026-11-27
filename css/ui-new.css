@@ -46,7 +46,6 @@ body.ui-new .tsel select{border-radius:999px;text-transform:none;letter-spacing:
 body.ui-new .theme-edit{background:transparent;border-color:#3a3a44;color:var(--ui-text)}
 body.ui-new .zoom span{color:var(--ui-dim);font-variant-numeric:tabular-nums}
 body.ui-new .saved{font-size:11px;text-transform:uppercase;letter-spacing:.14em}
-body.ui-new .ui-toggle{border-color:#e2333d66;color:#ffb4b7}
 body.ui-new .menu{border-radius:18px;background:#121215;border-color:var(--ui-line2);padding:8px;box-shadow:0 30px 60px -20px #000}
 body.ui-new .menu>button{border-radius:12px;border:0}
 body.ui-new .menu>button b{font-weight:600}
@@ -186,3 +185,4 @@ body.ui-new .lib-head{padding-top:10px}
 body.ui-new .upd-bar{background:#121216ee;backdrop-filter:blur(10px);border-color:#e2333d88;border-radius:16px;box-shadow:0 12px 40px #000c,0 0 0 1px #ffffff08}
 body.ui-new .upd-main b{color:#fff}
 body.ui-new .upd-main button.primary{border-radius:999px}
+body.ui-new img.logo-d20{border-radius:50%;object-fit:cover;filter:drop-shadow(0 0 8px #38d6ae55)}
