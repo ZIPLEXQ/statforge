@@ -141,21 +141,7 @@ function renderPreview() {
   st.innerHTML = m.layout.mode !== 'block' ? pageRootHtml(m, true) : blockRootHtml(m, true);
   fitPages(st, m);
   st.style.zoom = S.zoom;
-  placeArtLock();
   markSel();
-}
-/* Замок арта: кнопка в левом верхнем углу листа, блокирует арт */
-function placeArtLock() {
-  const st = $('#stage'), m = S.cur, root = st.firstElementChild;
-  st.querySelector('.art-lock')?.remove();
-  // замок живёт в одной точке — левом верхнем углу листа (у разворота — левого) и с артом не двигается
-  const art = st.querySelector('.pg-art'), pg = st.querySelector('.pg');
-  if (!root || !pg || !art) return;
-  root.style.position = 'relative';
-  let x = 0, y = 0, el = pg;
-  while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
-  const lk = !!m.art.locked;
-  root.insertAdjacentHTML('beforeend', `<button type="button" class="art-lock${lk ? ' on' : ''}" data-artlock style="left:${x - 13}px;top:${y - 13}px" title="${lk ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'}">${ART_LOCK_SVG}</button>`);
 }
 function markSel() {
   $$('#stage .pg-el').forEach(el => el.classList.toggle('sel', el.dataset.el === S.sel));
@@ -525,7 +511,7 @@ ${cardHead('art')}<div class="body grid">
         <button data-act="art-fit" title="Заполнить рамку картинкой">Заполнить рамку</button>
         <button data-act="art-del" class="danger">Убрать</button>
         <p class="note">Можно перетащить файл в окно или вставить через Ctrl+V.</p>
-        <p class="note lock-note">🔒 Арт закреплён. Чтобы менять его, откройте замок в левом верхнем углу листа.</p>
+        <p class="note lock-note">🔒 Арт закреплён. Чтобы менять его, откройте замок в левом верхнем углу рамки арта.</p>
       </div>
     </div>
     <label class="fld s2"><span>Масштаб</span><input type="range" min="10" max="500" step="1" data-bind="art.zoom" data-type="num"></label>
@@ -963,7 +949,7 @@ function dmgPanel() {
 
 /* ================= АРТ ================= */
 function coverZoom(m) { const f = posOf(m, 'art'); return Math.round(100 * Math.max(1, (f.h / f.w) / (m.art.ar || 1))); }
-const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в левом верхнем углу листа'); return true; };
+const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в левом верхнем углу рамки арта'); return true; };
 async function setArtFromFile(file) {
   if (artLocked()) return;
   try {
@@ -1018,7 +1004,10 @@ function initStage() {
       if (mode === 'none') return;
       moved = true;
       const sn = v => ev.altKey ? Math.round(v) : Math.round(v / 4) * 4;
-      if (mode === 'move') { el.style.left = sn(orig.x + dx) + 'px'; el.style.top = sn(orig.y + dy) + 'px'; }
+      if (mode === 'move') {
+        el.style.left = sn(orig.x + dx) + 'px'; el.style.top = sn(orig.y + dy) + 'px';
+        if (key === 'art') { const lk = el.parentElement.querySelector('.art-lock'); if (lk) { lk.style.left = (sn(orig.x + dx) + 8) + 'px'; lk.style.top = (sn(orig.y + dy) + 8) + 'px'; } }
+      }
       else if (mode === 'r') { el.style.width = Math.max(key === 'block' || key === 'sbw' ? 260 : 120, sn(orig.w + dx)) + 'px'; }
       else if (mode === 'rb') { el.style.width = Math.max(60, sn(orig.w + dx)) + 'px'; el.style.height = Math.max(60, sn(orig.h + dy)) + 'px'; }
       else if (mode === 'pan' && img) { img.style.left = (origArt.x + dx / orig.w * 100) + '%'; img.style.top = (origArt.y + dy / orig.h * 100) + '%'; }
