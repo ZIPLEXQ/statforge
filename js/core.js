@@ -75,7 +75,7 @@ const fmtNum = n => n.toLocaleString('ru-RU');
 function blankMonster() {
   return {
     id: uid(), created: Date.now(), updated: Date.now(), v: 1,
-    edition: '2014', name: 'Новое существо', size: 'medium', type: 'гуманоид', alignment: 'нейтральный', metaOverride: '', tags: [],
+    edition: '2014', name: 'Новое существо', shortName: '', size: 'medium', type: 'гуманоид', alignment: 'нейтральный', metaOverride: '', tags: [],
     ac: 12, acNote: '', hp: { count: 4, die: 'auto', bonus: '', manual: '' }, speed: '30 фт.', init: '',
     abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {},
     vuln: '', res: '', imm: '', condImm: '', senses: '', languages: '', cr: '1', showPb: false, passInsight: true, passInvest: true,
@@ -177,7 +177,7 @@ function sumTerms(s, c) {
 
 function token(t, ctx) {
   const { m, c } = ctx; const x = t.trim(); let r;
-  if (/^(имя|name)$/i.test(x)) return esc(m.name);
+  if (/^(имя|name)$/i.test(x)) return esc(String(m.shortName || '').trim() || m.name);
   if (/^n$/i.test(x)) return String(m.legendaryCount ?? 3);
   if ((r = x.match(/^n\s*\+\s*(\d+)$/i))) return String((+m.legendaryCount || 0) + +r[1]);
   if (/^(бм|pb)$/i.test(x)) return sign(c.pb);

@@ -409,7 +409,8 @@ function buildForm() {
 
   $('#editor').innerHTML = `
   ${groupHead('Существо')}${cardHead('main')}<div class="body grid">
-    ${F('Имя', 'name', 'wide')}
+    ${F('Имя', 'name', 's4')}
+    ${F('Короткое имя', 'shortName', 's2', 'id="short-name" title="Подставляется в текст вместо {имя}. Пусто — подставится полное имя."')}
     <label class="fld s2"><span>Размер</span><select data-bind="size" data-f="meta">${SIZES.map(s => opt(s.k, s.ru)).join('')}</select></label>
     ${combo('Тип', 'type', 'types')}
     ${combo('Мировоззрение', 'alignment', 'aligns')}
@@ -487,7 +488,7 @@ function buildForm() {
       <li><code>{2d8+сил}</code> → средний урон, например «17 (2к8 + 8)»; <code>{6d8}</code> → «27 (6к8)»</li>
       <li><code>{сл:тел}</code> → Сл спасброска (8 + БМ + мод.), например «20»</li>
       <li><code>{мод:лов}</code> → модификатор; <code>{бм}</code> → бонус мастерства</li>
-      <li><code>{имя}</code> → имя существа; <code>{N}</code> → число легендарных действий</li>
+      <li><code>{имя}</code> → короткое имя существа (если не задано — полное); <code>{N}</code> → число легендарных действий</li>
       <li><code>*курсив*</code>, <code>**жирный**</code>; новая строка начинает абзац, строка с «- » становится пунктом списка.</li>
     </ul>
     <p>Характеристики: сил, лов, тел, инт, мдр, хар (или str, dex, con, int, wis, cha).</p>
@@ -540,6 +541,7 @@ function fillForm() {
   });
   const li = $('#leg-intro'); if (li) li.placeholder = defaultLegIntro(m);
   const mo = $('#meta-ovr'); if (mo) mo.placeholder = 'Авто: ' + autoMeta(m);
+  const sn = $('#short-name'); if (sn) sn.placeholder = m.name || '';
   $('#card-art')?.classList.toggle('art-locked', !!m.art.locked);
   $('#art-pv').style.backgroundImage = m.art.thumb || m.art.src ? `url("${m.art.thumb || m.art.src}")` : '';
   $$('#editor textarea').forEach(autosize);
@@ -609,6 +611,7 @@ function onInput(e) {
     setPath(m, t.dataset.bind, v);
     if (t.dataset.bind === 'layout.columns') m.layout.sbWidth = v === 1 ? 400 : 760;
     if (t.dataset.bind === 'spells.kind') { change(); renderSpellsBody(); return; }
+    if (t.dataset.bind === 'name') { const sn = $('#short-name'); if (sn) sn.placeholder = v; }
     change(); return;
   }
   if (t.dataset.pf) {
