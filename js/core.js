@@ -180,13 +180,13 @@ function token(t, ctx) {
   if (/^(имя|name)$/i.test(x)) return esc(String(m.shortName || '').trim() || m.name);
   if (/^n$/i.test(x)) return String(m.legendaryCount ?? 3);
   if ((r = x.match(/^n\s*\+\s*(\d+)$/i))) return String((+m.legendaryCount || 0) + +r[1]);
-  if (/^(бм|pb)$/i.test(x)) return sign(c.pb);
-  if ((r = x.match(/^(атака|atk|attack)\s*:\s*([A-Za-zА-Яа-яЁё]+)\s*((?:[+\-−]\s*\d+\s*)*)$/i))) {
+  if (/^(бм|pb|prof)$/i.test(x)) return sign(c.pb);
+  if ((r = x.match(/^(атака|atk|att?ack|hit)\s*:\s*([A-Za-zА-Яа-яЁё]+)\s*((?:[+\-−]\s*\d+\s*)*)$/i))) {
     const a = abKey(r[2]); if (a) return sign(c.mods[a] + c.pb + sumTerms(r[3], c));
   }
-  if ((r = x.match(/^(сл|dc)\s*:\s*(\S+)$/i))) { const a = abKey(r[2]); if (a) return String(8 + c.pb + c.mods[a]); }
+  if ((r = x.match(/^(сл|dc|save)\s*:\s*(\S+)$/i))) { const a = abKey(r[2]); if (a) return String(8 + c.pb + c.mods[a]); }
   if ((r = x.match(/^(мод|mod)\s*:\s*(\S+)$/i))) { const a = abKey(r[2]); if (a) return sign(c.mods[a]); }
-  if ((r = x.match(/^(\d+)\s*[dкДK]\s*(\d+)\s*((?:[+\-−]\s*(?:\d+|[A-Za-zА-Яа-яЁё]+)\s*)*)$/))) {
+  if ((r = x.match(/^(\d+)\s*[dдкk]\s*(\d+)\s*((?:[+\-−]\s*(?:\d+|[A-Za-zА-Яа-яЁё]+)\s*)*)$/i))) {
     const n = +r[1], d = +r[2]; const b = sumTerms(r[3], c); if (b === null) return null;
     const avg = Math.max(1, Math.floor(n * (d + 1) / 2) + b);
     return `${avg} (${n}к${d}${b ? ` ${b > 0 ? '+' : '−'} ${Math.abs(b)}` : ''})`;

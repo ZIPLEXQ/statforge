@@ -16,7 +16,8 @@ function Edit-Text($rel, $pattern, $replacement, $count = -1) {
 }
 Edit-Text 'js/update.js' "const APP_VERSION = '[^']*';" "const APP_VERSION = '$Version';"
 Edit-Text 'sw.js' "const VERSION = '[^']*';" "const VERSION = '$Version';"
-Edit-Text 'index.html' '\?v=[\w.]+' "?v=$Version"
+# ?v=1.4.4-dev3 и подобные заменяются на чистый номер версии
+Edit-Text 'index.html' '\?v=[\w.\-]+' "?v=$Version"
 Edit-Text 'desktop/package.json' '"version": "[^"]*"' "`"version`": `"$Version`"" 1
 if (-not $Notes) { $Notes = @("Исправления и улучшения") }
 $info = [ordered]@{ version = $Version; date = (Get-Date -Format 'yyyy-MM-dd'); notes = $Notes }
