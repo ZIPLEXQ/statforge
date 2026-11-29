@@ -512,7 +512,7 @@ ${cardHead('art')}<div class="body grid">
         <button data-act="art-fit" title="Заполнить рамку картинкой">Заполнить рамку</button>
         <button data-act="art-del" class="danger">Убрать</button>
         <p class="note">Можно перетащить файл в окно или вставить через Ctrl+V.</p>
-        <p class="note lock-note">🔒 Арт закреплён. Чтобы менять его, откройте замок в левом верхнем углу рамки арта.</p>
+        <p class="note lock-note">🔒 Арт закреплён. Чтобы менять его, откройте замок над левым верхним углом рамки арта.</p>
       </div>
     </div>
     <label class="fld s2"><span>Масштаб</span><input type="range" min="10" max="500" step="1" data-bind="art.zoom" data-type="num"></label>
@@ -645,10 +645,14 @@ function onClick(e) {
     }
     case 'presets': {
       const k = b.dataset.sec;
-      const items = S.tpl[k].map(t => ({
-        label: t.name || '(без названия)', sub: (t.text || '').slice(0, 80) + ((t.text || '').length > 80 ? '…' : ''),
-        fn: () => { m.sections[k].push(ent(t.name, t.text)); renderEnts(k); change(); },
-      }));
+      const nm = String(m.shortName || '').trim() || m.name;
+      const short = s => { s = (s || '').replace(/\{(имя|name)\}/gi, nm); return s.slice(0, 80) + (s.length > 80 ? '…' : ''); };
+      const add = t => { m.sections[k].push(ent(t.name, t.text)); renderEnts(k); change(); };
+      const mine = S.tpl[k].map(t => ({ label: t.name || '(без названия)', sub: short(t.text), fn: () => add(t) }));
+      const std = (BUILTIN_TPL[k] || []).map(t => builtinTpl(t, m.edition)).map(t => ({ label: t.name, sub: short(t.text), fn: () => add(t) }));
+      const items = [];
+      if (mine.length) items.push({ title: 'Мои шаблоны' }, ...mine);
+      if (std.length) items.push({ title: 'Стандартные' + (m.edition === '2024' ? ' (2024)' : '') }, ...std);
       if (!items.length) items.push({ label: 'Шаблонов пока нет', sub: 'Нажмите ☆ у любой способности или создайте шаблон в настройках', fn: () => openSettings(k) });
       items.push({ label: '⚙ Настроить шаблоны…', fn: () => openSettings(k) });
       popMenu(b, items);
@@ -749,7 +753,7 @@ function initDnd() {
 function popMenu(anchor, items) {
   const p = $('#pop'); p.classList.remove('pk');
   if (!items.length) { toast('Шаблонов для этого раздела нет'); return; }
-  p.innerHTML = items.map((it, i) => `<button data-i="${i}"${it.cls ? ` class="${it.cls}"` : ''}>${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('');
+  p.innerHTML = items.map((it, i) => it.title ? `<div class="pop-title">${esc(it.title)}</div>` : `<button data-i="${i}"${it.cls ? ` class="${it.cls}"` : ''}>${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('');
   p.hidden = false;
   const r = anchor.getBoundingClientRect();
   p.style.left = Math.min(r.left, innerWidth - p.offsetWidth - 10) + 'px';
@@ -952,7 +956,7 @@ function dmgPanel() {
 
 /* ================= АРТ ================= */
 function coverZoom(m) { const f = posOf(m, 'art'); return Math.round(100 * Math.max(1, (f.h / f.w) / (m.art.ar || 1))); }
-const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок в левом верхнем углу рамки арта'); return true; };
+const artLocked = () => { if (!S.cur?.art.locked) return false; toast('🔒 Арт закреплён. Откройте замок над левым верхним углом рамки арта'); return true; };
 async function setArtFromFile(file) {
   if (artLocked()) return;
   try {
@@ -1009,7 +1013,7 @@ function initStage() {
       const sn = v => ev.altKey ? Math.round(v) : Math.round(v / 4) * 4;
       if (mode === 'move') {
         el.style.left = sn(orig.x + dx) + 'px'; el.style.top = sn(orig.y + dy) + 'px';
-        if (key === 'art') { const lk = el.parentElement.querySelector('.art-lock'); if (lk) { lk.style.left = (sn(orig.x + dx) + 8) + 'px'; lk.style.top = (sn(orig.y + dy) + 8) + 'px'; } }
+        if (key === 'art') { const lk = el.closest('.pg-anchor')?.querySelector('.art-lock'); if (lk) { const p = artLockPos(m, { x: sn(orig.x + dx), y: sn(orig.y + dy) }); lk.style.left = p.x + 'px'; lk.style.top = p.y + 'px'; } }
       }
       else if (mode === 'r') { el.style.width = Math.max(key === 'block' || key === 'sbw' ? 260 : 120, sn(orig.w + dx)) + 'px'; }
       else if (mode === 'rb') { el.style.width = Math.max(60, sn(orig.w + dx)) + 'px'; el.style.height = Math.max(60, sn(orig.h + dy)) + 'px'; }

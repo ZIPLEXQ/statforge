@@ -334,6 +334,7 @@ input[type=range]{padding:0;accent-color:var(--ui-gold)}
 /* замок арта на листе (только в редакторе, в экспорт не попадает) */
 .lock-note{display:none;color:#38d6ae!important}
 .art-locked .lock-note{display:block}
+.pg-anchor{position:relative;width:max-content;margin:0 auto}.spread>.pg-anchor{margin:0}.pg-anchor>.pg{margin:0!important}
 button.art-lock{position:absolute;z-index:6;width:30px;height:30px;min-width:0;padding:0!important;margin:0;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:#141418;border:1px solid #3a3a44;color:#bdb8ae;box-shadow:0 3px 12px #000a;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 button.art-lock svg{width:15px;height:15px;display:block}
 button.art-lock .shackle{transform:translate(3px,-1px) rotate(14deg);transform-origin:16px 11px;transition:transform .15s}

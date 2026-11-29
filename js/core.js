@@ -437,6 +437,22 @@ function loreHtml(m) {
   }).join('');
 }
 
+/* Замок арта (только в редакторе). Висит НАД левым верхним углом рамки арта, снаружи рамки:
+   не зависит от сдвига/масштаба картинки внутри рамки и никогда не перекрывает арт.
+   Живёт в обёртке .pg-anchor вокруг страницы (без overflow:hidden), поэтому может выйти
+   за верхний край листа в поле сцены, если рамка прижата к верху страницы. */
+const ART_LOCK = 30, ART_LOCK_GAP = 6;
+function artLockPos(m, a) {
+  return { x: Math.min(Math.max(a.x, 0), m.page.width - ART_LOCK), y: Math.max(a.y, 0) - ART_LOCK - ART_LOCK_GAP };
+}
+function artLockHtml(m, a) {
+  const p = artLockPos(m, a);
+  return `<button type="button" class="art-lock${m.art.locked ? ' on' : ''}" data-artlock style="left:${p.x}px;top:${p.y}px" title="${m.art.locked ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'}">${ART_LOCK_SVG}</button>`;
+}
+/* Страница с артом в редакторе: замок кладём рядом со страницей, а не внутрь (у .pg overflow:hidden) */
+const withArtLock = (m, ed, pageHtml) => ed && m.page.showArt
+  ? `<div class="pg-anchor">${pageHtml}${artLockHtml(m, posOf(m, 'art'))}</div>` : pageHtml;
+
 /* Позиции элементов: у разворота свои, у одной страницы свои */
 const posOf = (m, key) => (m.layout.mode === 'spread' ? m.spread : m.page)[key];
 
@@ -448,8 +464,7 @@ function pageEls(m, ed, which) {
     h += `<div class="pg-el pg-art" data-el="art" data-focus="art" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;${m.art.src ? artMaskStyle(m.art) : ''}">` +
       (m.art.src ? `<img class="art-img" src="${m.art.src}" style="width:${m.art.zoom}%;left:${m.art.x}%;top:${m.art.y}%" draggable="false" alt="">`
         : `<div class="art-ph">Перетащите сюда картинку<br>или вставьте Ctrl+V</div>`) +
-      (m.art.credit ? `<div class="pg-credit">${esc(m.art.credit)}</div>` : '') + (ed && !m.art.locked ? '<i class="h h-rb"></i>' : '') + '</div>' +
-      (ed ? `<button type="button" class="art-lock${m.art.locked ? ' on' : ''}" data-artlock style="left:${a.x + 8}px;top:${a.y + 8}px" title="${m.art.locked ? 'Арт закреплён. Нажмите, чтобы открепить' : 'Закрепить арт: нельзя случайно сдвинуть, заменить или удалить'}">${ART_LOCK_SVG}</button>` : '');
+      (m.art.credit ? `<div class="pg-credit">${esc(m.art.credit)}</div>` : '') + (ed && !m.art.locked ? '<i class="h h-rb"></i>' : '') + '</div>';
   }
   if (which.includes('lore') && L.showLore && (m.lore.length || ed)) {
     const a = P('lore');
@@ -468,7 +483,7 @@ function pageEls(m, ed, which) {
 function renderPage(m, ed) {
   const L = m.page;
   const footer = L.footer ? `<div class="pg-footer">${esc(L.footer)}</div>` : '';
-  return `<div class="pg" style="width:${L.width}px;min-height:${L.minH}px">${pageEls(m, ed, ['art', 'lore', 'block'])}${footer}</div>`;
+  return withArtLock(m, ed, `<div class="pg" style="width:${L.width}px;min-height:${L.minH}px">${pageEls(m, ed, ['art', 'lore', 'block'])}${footer}</div>`);
 }
 
 /* Разворот: слева арт и описание, справа статблок */
@@ -477,7 +492,7 @@ function renderSpread(m, ed) {
   const f1 = m.spread.footerLeft ? `<div class="pg-footer left">${esc(m.spread.footerLeft)}</div>` : '';
   const f2 = L.footer ? `<div class="pg-footer">${esc(L.footer)}</div>` : '';
   const pg = (inner, i) => `<div class="pg sp-${i}" data-page="${i}" style="width:${L.width}px;min-height:${L.minH}px">${inner}</div>`;
-  return `<div class="spread">${pg(pageEls(m, ed, ['art', 'lore']) + f1, 1)}${pg(pageEls(m, ed, ['block']) + f2, 2)}</div>`;
+  return `<div class="spread">${withArtLock(m, ed, pg(pageEls(m, ed, ['art', 'lore']) + f1, 1))}${pg(pageEls(m, ed, ['block']) + f2, 2)}</div>`;
 }
 
 const themeKey = m => (typeof themeExists === 'function' && !themeExists(m.layout.theme)) ? 'parchment' : m.layout.theme;
