@@ -4,7 +4,7 @@
    В папке, открытой с диска, приложение сверяет свою версию с сайтом и предлагает открыть сайт или скачать архив. */
 'use strict';
 
-const APP_VERSION = '1.4.5';
+const APP_VERSION = '1.4.6';
 const UPDATE = {
   pages: 'https://ziplexq.github.io/statforge/',
   repo: 'https://github.com/ZIPLEXQ/statforge',
@@ -30,6 +30,9 @@ function showUpdateBar({ version, notes, buttons }) {
     `<button class="upd-x" type="button" title="Напомнить позже">✕</button></div>` +
     (list ? `<ul class="upd-notes" hidden>${list}</ul>` : '');
   bar.hidden = false;
+  // те же кнопки показывает и окно «Обновления» в настройках
+  UPD.buttons = buttons; UPD.barVersion = version; UPD.barNotes = notes;
+  document.dispatchEvent(new CustomEvent('mf:upd-bar'));
   bar.onclick = e => {
     if (e.target.closest('.upd-x')) { bar.hidden = true; return; }
     if (e.target.closest('.upd-more')) { const u = bar.querySelector('.upd-notes'); u.hidden = !u.hidden; return; }
@@ -37,13 +40,19 @@ function showUpdateBar({ version, notes, buttons }) {
   };
 }
 
+/* Состояние проверки обновлений: нужно кнопке «Проверить обновления» в настройках.
+   mode: 'desktop' — программа для Windows, 'sw' — сайт, 'file' — копия с диска. */
+const UPD = { mode: 'file', reg: null, offer: null, ready: null, show: null };
+
 async function initUpdates() {
   // программа для ПК: обновление скачивается в фоне, кнопка перезапускает на новой версии
   if (window.forgeDesktop) {
     const D = window.forgeDesktop;
+    UPD.mode = 'desktop';
     D.on('upd:available', d => toast(`Скачиваю новую версию ${d.version}…`, 4000));
     D.on('upd:progress', d => { if (d.percent < 100) toast(`Скачиваю обновление… ${d.percent}%`, 2500); });
-    D.on('upd:ready', async d => {
+    const onReady = UPD.reshow = async d => {
+      UPD.ready = d;
       const info = await fetchVersionInfo(UPDATE.pages);
       showUpdateBar({
         version: d.version, notes: info && info.version === d.version ? info.notes : null,
@@ -56,7 +65,8 @@ async function initUpdates() {
           },
         }],
       });
-    });
+    };
+    D.on('upd:ready', onReady);
     return;
   }
   const online = location.protocol === 'https:' || localStorage.getItem('mf.swtest') === '1';
@@ -65,7 +75,8 @@ async function initUpdates() {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
     const reg = await navigator.serviceWorker.register('sw.js').catch(e => { console.warn('SW', e); return null; });
     if (!reg) return;
-    const offer = async () => {
+    UPD.mode = 'sw'; UPD.reg = reg;
+    const offer = UPD.offer = async () => {
       if (!reg.waiting || !navigator.serviceWorker.controller) return;
       const info = await fetchVersionInfo('./');
       showUpdateBar({
@@ -85,10 +96,7 @@ async function initUpdates() {
   }
   // копия с диска: сверяемся с сайтом
   if (!UPDATE.pages) return;
-  const check = async () => {
-    const info = await fetchVersionInfo(UPDATE.pages);
-    if (!info || !verNewer(info.version, APP_VERSION)) return;
-    if (localStorage.getItem('mf.skipVer') === info.version) return;
+  UPD.show = info => {
     showUpdateBar({
       version: info.version, notes: info.notes,
       buttons: [
@@ -98,5 +106,59 @@ async function initUpdates() {
     });
     document.querySelector('#upd-bar .upd-x').onclick = () => { localStorage.setItem('mf.skipVer', info.version); };
   };
+  const check = async () => {
+    const info = await fetchVersionInfo(UPDATE.pages);
+    if (!info || !verNewer(info.version, APP_VERSION)) return;
+    if (localStorage.getItem('mf.skipVer') === info.version) return;
+    UPD.show(info);
+  };
   check(); setInterval(check, 60 * 60 * 1000);
+}
+
+/* Проверка по кнопке. Возвращает { state, version, notes }:
+   available — новая версия готова (появляется полоса с кнопкой обновления),
+   downloading — новая версия найдена и скачивается, latest — установлена последняя,
+   offline — нет связи, error — проверить не удалось. */
+async function checkUpdatesNow() {
+  if (UPD.mode === 'desktop') {
+    const D = window.forgeDesktop;
+    if (UPD.ready) { UPD.reshow(UPD.ready); return { state: 'available', version: UPD.ready.version }; }
+    let r = null;
+    try { r = await D.check(); } catch { }
+    if (r && r.ok) {
+      const cur = r.current || APP_VERSION;
+      if (r.latest && verNewer(r.latest, cur)) {
+        const info = await fetchVersionInfo(UPDATE.pages);
+        return { state: UPD.ready ? 'available' : 'downloading', version: r.latest, notes: info && info.version === r.latest ? info.notes : null };
+      }
+      return { state: 'latest', version: cur };
+    }
+    // проверить через программу не вышло (нет сети или запуск не из установщика): сверяемся с сайтом
+    const info = await fetchVersionInfo(UPDATE.pages);
+    if (!info) return { state: 'offline' };
+    if (verNewer(info.version, APP_VERSION)) return { state: 'manual', version: info.version, notes: info.notes };
+    return { state: 'latest', version: APP_VERSION };
+  }
+  if (UPD.mode === 'sw') {
+    const reg = UPD.reg;
+    if (!reg) return { state: 'error' };
+    if (!reg.waiting) {
+      try { await reg.update(); } catch { return { state: navigator.onLine ? 'error' : 'offline' }; }
+      const w = reg.installing;
+      if (w) await new Promise(res => {
+        const t = setTimeout(res, 60000);
+        const f = () => { if (w.state === 'installed' || w.state === 'redundant' || w.state === 'activated') { clearTimeout(t); res(); } };
+        w.addEventListener('statechange', f); f();
+      });
+    }
+    const info = await fetchVersionInfo('./');
+    if (reg.waiting) { UPD.offer?.(); return { state: 'available', version: info?.version, notes: info?.notes }; }
+    if (info && verNewer(info.version, APP_VERSION)) return { state: 'downloading', version: info.version, notes: info.notes };
+    if (!info && !navigator.onLine) return { state: 'offline' };
+    return { state: 'latest', version: APP_VERSION };
+  }
+  const info = await fetchVersionInfo(UPDATE.pages);
+  if (!info) return { state: 'offline' };
+  if (verNewer(info.version, APP_VERSION)) { UPD.show?.(info); return { state: 'available', version: info.version, notes: info.notes }; }
+  return { state: 'latest', version: APP_VERSION };
 }

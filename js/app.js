@@ -58,7 +58,8 @@ function sampleMonster() {
 }
 
 /* ================= ИСТОРИЯ / СОХРАНЕНИЕ ================= */
-const snap = m => ({ json: JSON.stringify({ ...m, art: { ...m.art, src: '' } }), src: m.art.src });
+/* редакция не попадает в историю: она общая для всех существ и не отменяется Ctrl+Z */
+const snap = m => ({ json: JSON.stringify({ ...m, edition: undefined, art: { ...m.art, src: '' } }), src: m.art.src });
 const unsnap = s => { const m = JSON.parse(s.json); m.art.src = s.src; return m; };
 const queueHist = debounce(() => {
   const s = snap(S.cur);
@@ -85,7 +86,7 @@ function redo() {
 }
 function applySnap(s) {
   const m = unsnap(s); const i = S.lib.findIndex(x => x.id === m.id);
-  if (i >= 0) S.lib[i] = m; S.cur = m;
+  applyEdition(m); if (i >= 0) S.lib[i] = m; S.cur = m;
   buildForm(); renderPreview(); syncTop(); renderLib(); queueSave();
 }
 
@@ -100,6 +101,18 @@ function change(opts = {}) {
 const queueLib = debounce(() => renderLib(), 300);
 
 /* ================= ВЕРХНЯЯ ПАНЕЛЬ ================= */
+/* Редакция правил (5e 2014 / 2024) общая для всех существ: хранится в mf.edition и
+   при открытии записывается в поле edition карточки (поле остаётся, файлы совместимы). */
+const getEdition = () => localStorage.getItem('mf.edition') === '2024' ? '2024' : '2014';
+function applyEdition(m) { if (m && docKind(m) !== 'item') m.edition = getEdition(); return m; }
+function setEdition(v) {
+  if (v !== '2014' && v !== '2024') return;
+  localStorage.setItem('mf.edition', v);
+  for (const x of S.lib) applyEdition(x);
+  applyEdition(S.cur);
+  syncTop(); fillForm(); renderPreview(); updateCalc(); queueSave(); queueLib();
+  toast(`Правила 5e ${v} для всех существ`);
+}
 function syncTop() {
   const m = S.cur;
   $$('#seg-mode button').forEach(b => b.classList.toggle('on', b.dataset.v === m.layout.mode));
@@ -852,17 +865,73 @@ function mergeTemplates(src) {
   saveTpl(); return n;
 }
 
+const SET_ICO = {
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  update: '<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+};
+const setIco = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SET_ICO[k]}</svg>`;
+/* текст стандартного шаблона для чтения: курсив *…* и подсвеченные вставки {…} */
+const tplPreview = s => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\{[^{}]+\}/g, x => `<span class="tok">${x}</span>`);
+
+function updPanel() {
+  const where = { desktop: 'программа для Windows', sw: 'сайт (работает и без интернета)', file: 'копия, открытая с диска' }[UPD.mode];
+  const how = {
+    desktop: 'Программа сама проверяет обновления каждые 30 минут и скачивает их в фоне.',
+    sw: 'Сайт сам проверяет обновления каждые 20 минут и при возвращении на вкладку.',
+    file: 'Копия с диска раз в час сверяет свою версию с сайтом.',
+  }[UPD.mode];
+  return `<div class="set-title" style="--c:#38d6ae"><i class="ico">${setIco('update')}</i>Обновления</div>
+    <div class="upd-info">
+      <div><span>Установлена версия</span><b>${esc(APP_VERSION)}</b></div>
+      <div><span>Где работает</span><b>${where}</b></div>
+    </div>
+    <p class="note">${how} Кнопка ниже проверяет сразу.</p>
+    <div class="ent-actions"><button class="primary upd-chk" data-s="updchk"><i class="bi">${setIco('update')}</i>Проверить обновления</button></div>
+    <div class="upd-res" id="upd-res" hidden></div>`;
+}
+
 function openSettings(tab = 'actions') {
   const md = $('#modal'); let cur = tab;
+  let ed = S.cur?.edition === '2024' ? '2024' : '2014';
   const secName = k => SECTIONS.find(s => s.k === k).ru;
+  const hasMine = t => (S.tpl[cur] || []).some(x => x.name.trim() === t.name.trim() && x.text.trim() === t.text.trim());
+  const stdCard = (t, i) => {
+    const have = hasMine(t);
+    return `<div class="ent tpl-std" data-si="${i}">
+    <div class="ent-top"><b class="tpl-n">${esc(t.name)}</b>
+      ${have ? `<span class="tpl-have" title="Такой шаблон уже есть в разделе «Мои»"><i class="bi">${setIco('check')}</i>Есть в моих</span>`
+        : `<button data-s="copy" class="tpl-copy" title="Скопировать в «Мои», чтобы изменить"><i class="bi">${setIco('copy')}</i>В мои</button>`}</div>
+    <div class="tpl-text">${tplPreview(t.text)}</div></div>`;
+  };
+  const stdList = () => (BUILTIN_TPL[cur] || []).map(t => builtinTpl(t, ed));
   const tplCard = (t, i, arr) => `<div class="ent" data-tid="${t.id}">
     <div class="ent-top"><input data-tf="name" value="${esc(t.name)}" placeholder="Название, например: Мультиатака">
       <button data-s="up" title="Выше" ${i === 0 ? 'disabled' : ''}>↑</button>
       <button data-s="down" title="Ниже" ${i === arr.length - 1 ? 'disabled' : ''}>↓</button>
       <button data-s="del" title="Удалить шаблон">✕</button></div>
     <textarea data-tf="text" rows="2" placeholder="Текст способности. Можно использовать {атака:сил}, {2d6+сил}, {сл:тел}, {имя}">${esc(t.text)}</textarea></div>`;
+  const tplPanel = () => {
+    const list = S.tpl[cur] || [], std = stdList();
+    return `<div class="set-title" style="--c:${CARD_META[cur].c}"><i class="ico">${svgIco(cur)}</i>${secName(cur)}</div>
+          <p class="note">Шаблоны общие для всех существ. В редакторе их вставляет кнопка «Шаблоны ▾» в этом разделе, а ☆ у любой способности сохраняет её в «Мои».</p>
+          <div class="tpl-grp">
+            <div class="tpl-gh"><span>Мои</span><em>${list.length}</em></div>
+            <div class="tpl-list">${list.map(tplCard).join('') || '<div class="tpl-empty">Своих шаблонов в этом разделе пока нет. Создайте новый или скопируйте стандартный.</div>'}</div>
+            <div class="ent-actions"><button class="primary" data-s="add">+ Новый шаблон</button></div>
+          </div>
+          <div class="tpl-grp">
+            <div class="tpl-gh"><span>Стандартные</span><em>${std.length}</em>
+              <i class="tpl-lock" title="Стандартные шаблоны нельзя изменить или удалить">${setIco('lock')}</i>
+              <span class="seg mini tpl-ed" title="Текст по правилам редакции">${['2014', '2024'].map(v => `<button data-sed="${v}" class="${v === ed ? 'on' : ''}">5e ${v}</button>`).join('')}</span></div>
+            <p class="note">Частые способности из бестиария SRD. Они только для чтения: нажмите «В мои», чтобы получить копию и изменить её.</p>
+            <div class="tpl-list">${std.map(stdCard).join('') || '<div class="tpl-empty">Для этого раздела стандартных шаблонов нет.</div>'}</div>
+          </div>`;
+  };
   const draw = () => {
-    const list = S.tpl[cur] || [];
+    const keepScroll = $('.set-main', md)?.scrollTop || 0;
     md.innerHTML = `<div class="mbox settings">
       <h3><span>⚙ Настройки</span><button class="x" data-s="close" title="Закрыть">✕</button></h3>
       <div class="set-body">
@@ -872,20 +941,19 @@ function openSettings(tab = 'actions') {
           <div class="set-cap" style="margin-top:14px">Оформление</div>
           <button data-tab="dmg" class="${cur === 'dmg' ? 'on' : ''}" style="--c:#e8590c"><i class="ico">${dmgIcon('fire', '#e8590c')}</i><span>Цвета урона</span></button>
           <button data-s="tags" style="--c:#38d6ae"><i class="ico" style="font-style:normal">🏷</i><span>Теги и значки</span></button>
+          <div class="set-cap" style="margin-top:14px">Программа</div>
+          <button data-tab="upd" class="${cur === 'upd' ? 'on' : ''}" style="--c:#38d6ae"><i class="ico">${setIco('update')}</i><span>Обновления</span></button>
           <div class="set-cap" style="margin-top:14px">Перенос шаблонов</div>
           <button data-s="exp">⭳ Экспорт в файл</button>
           <button data-s="imp">⭱ Импорт из файла</button>
         </nav>
-        <div class="set-main">${cur === 'dmg' ? dmgPanel() : `
-          <div class="set-title" style="--c:${CARD_META[cur].c}"><i class="ico">${svgIco(cur)}</i>${secName(cur)}</div>
-          <p class="note">Шаблоны общие для всех существ. В редакторе их вставляет кнопка «Шаблоны ▾» в этом разделе, а ☆ у любой способности сохраняет её сюда.</p>
-          <div class="tpl-list">${list.map(tplCard).join('') || '<div class="tpl-empty">В этом разделе шаблонов пока нет.</div>'}</div>
-          <div class="ent-actions"><button class="primary" data-s="add">+ Новый шаблон</button></div>`}
-        </div>
+        <div class="set-main">${cur === 'dmg' ? dmgPanel() : cur === 'upd' ? updPanel() : tplPanel()}</div>
       </div>
       <div class="mfoot"><span class="note" style="margin-right:auto">Изменения сохраняются сразу.</span><button class="primary" data-s="close">Готово</button></div></div>`;
     $$('textarea', md).forEach(autosize);
+    return keepScroll;
   };
+  const redraw = () => { const y = draw(); const sm = $('.set-main', md); if (sm) sm.scrollTop = y; };
   const close = () => { md.hidden = true; md.innerHTML = ''; md.oninput = md.onclick = null; document.removeEventListener('keydown', key); };
   const key = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
@@ -904,13 +972,20 @@ function openSettings(tab = 'actions') {
   md.onclick = e => {
     if (e.target === md) return close();
     const tb = e.target.closest('[data-tab]'); if (tb) { cur = tb.dataset.tab; draw(); return; }
+    const se = e.target.closest('[data-sed]'); if (se) { ed = se.dataset.sed; redraw(); return; }
     const b = e.target.closest('[data-s]'); if (!b) return;
-    const list = S.tpl[cur], card = b.closest('[data-tid]'), i = card ? list.findIndex(x => x.id === card.dataset.tid) : -1;
+    const list = S.tpl[cur] || [], card = b.closest('[data-tid]'), i = card ? list.findIndex(x => x.id === card.dataset.tid) : -1;
     switch (b.dataset.s) {
       case 'close': close(); break;
       case 'tags': close(); openTagManager(); break;
       case 'dreset': delete DMG_CUSTOM[b.dataset.k]; saveDmgColors(); renderPreview(); draw(); break;
       case 'dreset-all': DMG_CUSTOM = {}; saveDmgColors(); renderPreview(); draw(); break;
+      case 'copy': {
+        const t = stdList()[+b.closest('[data-si]').dataset.si]; if (!t) break;
+        list.push({ id: uid(), name: t.name, text: t.text }); saveTpl(); redraw();
+        toast(`«${t.name}» скопирован в «Мои». Теперь его можно изменить.`); break;
+      }
+      case 'updchk': runUpdateCheck(b); break;
       case 'add': list.push({ id: uid(), name: '', text: '' }); saveTpl(); draw(); $$('.tpl-list input', md).at(-1).focus(); break;
       case 'del': if (confirm(`Удалить шаблон «${list[i].name || 'без названия'}»?`)) { list.splice(i, 1); saveTpl(); draw(); } break;
       case 'up': if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; saveTpl(); draw(); } break;
@@ -929,6 +1004,47 @@ function openSettings(tab = 'actions') {
       }
     }
   };
+}
+
+/* ---------- проверка обновлений по кнопке ---------- */
+async function runUpdateCheck(btn) {
+  const res = $('#upd-res');
+  btn.disabled = true;
+  res.hidden = false; res.className = 'upd-res'; res.innerHTML = '<span class="upd-spin"></span><div><b>Проверяю…</b></div>';
+  let r;
+  try { r = await checkUpdatesNow(); } catch { r = { state: 'error' }; }
+  if (!res.isConnected) return;
+  btn.disabled = false;
+  renderUpdRes(res, r);
+  // новая версия ещё скачивается: как только будет готова, показываем кнопку прямо здесь
+  if (r.state === 'downloading') {
+    const onBar = () => {
+      if (!res.isConnected) { document.removeEventListener('mf:upd-bar', onBar); return; }
+      document.removeEventListener('mf:upd-bar', onBar);
+      renderUpdRes(res, { state: 'available', version: UPD.barVersion || r.version, notes: UPD.barNotes || r.notes });
+    };
+    document.addEventListener('mf:upd-bar', onBar);
+  }
+}
+function renderUpdRes(res, r) {
+  const v = r.version ? ' ' + esc(r.version) : '';
+  const notes = (r.notes || []).slice(0, 6).map(n => `<li>${esc(n)}</li>`).join('');
+  const btns = r.state === 'available' ? (UPD.buttons || []) : [];
+  const msg = {
+    available: ['ok', `Доступна новая версия${v}.`, btns.length ? '' : 'Нажмите кнопку обновления в полосе внизу окна.'],
+    downloading: ['ok', `Найдена новая версия${v}.`, UPD.mode === 'desktop' ? 'Она скачивается в фоне. Когда загрузится, здесь появится кнопка «Обновить и перезапустить».' : 'Она загружается в фоне. Когда загрузится, здесь появится кнопка «Обновить».'],
+    manual: ['ok', `На сайте есть версия${v}.`, 'Скачайте новый установщик со страницы выпусков на GitHub.'],
+    latest: ['latest', `У вас последняя версия${v}.`, 'Обновлений нет.'],
+    offline: ['bad', 'Не удалось проверить.', 'Нет связи с сайтом. Проверьте интернет и попробуйте ещё раз.'],
+    error: ['bad', 'Не удалось проверить.', 'Попробуйте ещё раз чуть позже.'],
+  }[r.state] || ['bad', 'Не удалось проверить.', ''];
+  res.className = 'upd-res ' + msg[0];
+  res.innerHTML = (r.state === 'downloading' ? '<span class="upd-spin"></span>' : `<i class="bi">${setIco(msg[0] === 'bad' ? 'alert' : msg[0] === 'ok' ? 'update' : 'check')}</i>`) +
+    `<div><b>${msg[1]}</b>${msg[2] ? `<span>${msg[2]}</span>` : ''}` +
+    (notes && msg[0] === 'ok' ? `<ul>${notes}</ul>` : '') +
+    (btns.length ? `<div class="upd-acts">${btns.map((b, i) => `<button class="${i === 0 ? 'primary' : ''}" data-ua="${i}" type="button">${esc(b.label)}</button>`).join('')}</div>` : '') +
+    (r.state === 'manual' ? `<a href="${UPDATE.repo}/releases/latest" target="_blank" rel="noopener">Открыть страницу выпусков</a>` : '') + '</div>';
+  res.onclick = e => { const b = e.target.closest('[data-ua]'); if (b) btns[+b.dataset.ua]?.fn(); };
 }
 
 /* ---------- цвета урона ---------- */
@@ -1052,7 +1168,7 @@ function initStage() {
 /* renderLib и всё про папки: js/library.js */
 function loadMonster(m) {
   if (S.cur && S.cur.id !== m.id) saveNow();
-  S.cur = m; S.sel = null; S.hist = [snap(m)]; S.fut = [];
+  applyEdition(m); S.cur = m; S.sel = null; S.hist = [snap(m)]; S.fut = [];
   S.kind = docKind(m); localStorage.setItem('mf.kind', S.kind);
   localStorage.setItem(S.kind === 'item' ? 'mf.lastItem' : 'mf.last', m.id);
   if (S.railKind !== S.kind) { S.railKind = S.kind; buildRail(); }
@@ -1066,7 +1182,8 @@ function pickOfKind(k) {
 }
 function newOfKind(k, sample) {
   const m = k === 'item' ? (sample ? sampleItem() : blankItem()) : blankMonster();
-  if (S.cur) { m.layout.theme = S.cur.layout.theme; if (k !== 'item') m.edition = S.cur.edition || '2014'; }
+  if (S.cur) { m.layout.theme = S.cur.layout.theme; }
+  applyEdition(m);
   return m;
 }
 function switchKind(k) {
@@ -1174,6 +1291,7 @@ async function init() {
   catch (e) { console.error(e); toast('Хранилище браузера недоступно: изменения не будут сохраняться!', 6000); }
   if (!S.lib.some(m => docKind(m) === 'monster')) { const s = sampleMonster(); S.lib.push(s); DB.put(s); }
   if (S.kind === 'item' && !pickOfKind('item')) { const s = sampleItem(); S.lib.push(s); DB.put(s); }
+  if (!localStorage.getItem('mf.edition')) localStorage.setItem('mf.edition', pickOfKind('monster')?.edition === '2024' ? '2024' : '2014');
   loadMonster(pickOfKind(S.kind) || pickOfKind('monster'));
   setTimeout(fitZoom, 50);
 
@@ -1201,7 +1319,7 @@ async function init() {
 
   // верхняя панель
   $('#seg-mode').onclick = e => { const v = e.target.dataset.v; if (!v) return; S.cur.layout.mode = v; S.sel = null; syncTop(); change(); setTimeout(fitZoom, 30); };
-  $('#seg-ed').onclick = e => { const v = e.target.dataset.v; if (!v) return; S.cur.edition = v; syncTop(); fillForm(); change(); };
+  $('#seg-ed').onclick = e => { const v = e.target.dataset.v; if (!v || v === getEdition()) return; setEdition(v); };
   $('#sel-theme').onchange = e => { S.cur.layout.theme = e.target.value; change(); };
   $('#z-in').onclick = () => zoomAt(S.zoom * 1.15);
   $('#z-out').onclick = () => zoomAt(S.zoom / 1.15);

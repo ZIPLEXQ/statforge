@@ -70,7 +70,15 @@ function initUpdater() {
 
 ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('upd:install', () => { if (updater) updater.quitAndInstall(true, true); });
-ipcMain.handle('upd:check', () => updater ? updater.checkForUpdates().then(() => true).catch(() => false) : false);
+// проверка по кнопке «Проверить обновления»: возвращает установленную и последнюю версии
+ipcMain.handle('upd:check', async () => {
+  const current = app.getVersion();
+  if (!updater) return { ok: false, current };
+  try {
+    const r = await updater.checkForUpdates();
+    return { ok: true, current, latest: (r && r.updateInfo && r.updateInfo.version) || current };
+  } catch (e) { return { ok: false, current, error: String(e && e.message || e) }; }
+});
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => { createWindow(); initUpdater(); });

@@ -10,6 +10,8 @@
 
   const rgb01 = h => [1, 3, 5].map(i => (parseInt(String(h).slice(i, i + 2), 16) || 0) / 255);
   const hexA = (h, a) => { const [r, g, b] = rgb01(h).map(x => Math.round(x * 255)); return `rgba(${r},${g},${b},${a})`; };
+  const mixHex = (a, b, t) => '#' + rgb01(a).map((x, i) => Math.round((x * (1 - t) + rgb01(b)[i] * t) * 255).toString(16).padStart(2, '0')).join('');
+  const lum = h => { const [r, g, b] = rgb01(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 
   /* ---------- узоры (SVG-плитки) ---------- */
   window.PATTERNS = [
@@ -84,7 +86,10 @@
     const pat = patternTile(p.type, p.color, p.opacity, p.scale);
     const paper = [grain, stains].filter(Boolean);
     const sbLayers = [...(p.onSb && pat ? [pat] : []), ...paper];
-    let css = `${c}{--bg:${v.bg};--ink:${v.ink};--acc:${v.acc};--rule:${v.rule};--bar:${v.bar};--edge:${v.edge};--pg:${v.pg};--pgink:${v.pgink};--lh:${v.lh};--lr:${v.lr};--tbl:${v.tbl};--shadow:${hexA(v.shadow, (t.shadowA ?? 45) / 100)};--tex:${sbLayers.join(', ') || 'none'}}\n`;
+    /* ячейки характеристик 2024 всегда из цветов темы: фон статблока, слегка подкрашенный акцентом */
+    const dk = lum(v.bg) < 0.4, tbl = mixHex(v.bg, v.acc, dk ? 0.13 : 0.1);
+    const tbl24 = `--tbl:${tbl};--tbl-i:${mixHex(tbl, v.ink, dk ? 0.07 : 0.06)};--tbl-e:${mixHex(v.bg, v.rule, dk ? 0.35 : 0.3)};`;
+    let css = `${c}{${tbl24}--bg:${v.bg};--ink:${v.ink};--acc:${v.acc};--rule:${v.rule};--bar:${v.bar};--edge:${v.edge};--pg:${v.pg};--pgink:${v.pgink};--lh:${v.lh};--lr:${v.lr};--shadow:${hexA(v.shadow, (t.shadowA ?? 45) / 100)};--tex:${sbLayers.join(', ') || 'none'}}\n`;
     const vig = t.vignette > 0 ? `radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,${(t.vignette / 250).toFixed(3)}) 100%)` : '';
     const pgL = [vig, pat].filter(Boolean), pgS = pgL.map(() => 'auto');
     if (t.pageImg) { pgL.push(`url('${t.pageImg}')`); pgS.push('cover'); } else { pgL.push(...paper); pgS.push(...paper.map(() => 'auto')); }
@@ -152,9 +157,9 @@
 .ab24{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 6px;margin:5px 0 4px;break-inside:avoid}
 .ab24 .hd,.ab24 .c{display:grid;grid-template-columns:2.5em 2em 1fr 1fr;align-items:center;text-align:center}
 .ab24 .hd{font-size:9px;letter-spacing:.6px;color:var(--acc);font-weight:700}
-.ab24 .c{background:var(--tbl);border-radius:3px;padding:2px 0;font-size:12.5px}
+.ab24 .c{background:var(--tbl);box-shadow:inset 0 0 0 1px var(--tbl-e);border-radius:3px;padding:2px 0;font-size:12.5px}
 .ab24 .c b{color:var(--acc);font-size:11.5px}
-.ab24 .c i{font-style:normal;background:rgba(0,0,0,.07);border-radius:3px;margin:0 2px}
+.ab24 .c i{font-style:normal;background:var(--tbl-i);border-radius:3px;margin:0 2px}
 .sb-24 .sb-sec h3{font-size:19px;border-bottom-width:2px}
 
 .blk-root{display:inline-block;padding:14px}
