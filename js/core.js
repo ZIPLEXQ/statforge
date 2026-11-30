@@ -120,7 +120,7 @@ function normalize(m) {
   if (!Array.isArray(n.tags)) n.tags = String(n.tags || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!CR_LIST.includes(String(n.cr))) n.cr = '1';
   n.cr = String(n.cr);
-  if (n.kind === 'item' && typeof normItem === 'function') n.item = normItem(n.item);
+  if (n.kind === 'item' && typeof normItem === 'function') { n.item = normItem(n.item); fixItemLayout(n); }
   if (!(m && m.art && m.art.edgeV >= 2)) { if (n.art.edge === 'torn') n.art.edge = 'brush'; n.art.edgeV = 2; }
   return n;
 }

@@ -144,7 +144,10 @@ function zoomAt(z, x, y) {
 }
 function fitZoom() {
   const wrap = $('#stage-wrap'); const content = $('#stage .spread, #stage .pg, #stage .blk-root'); if (!content) return;
-  const w = content.offsetWidth + 80; setZoom(Math.min(2, (wrap.clientWidth - 10) / w));
+  const w = content.offsetWidth + 80; let z = Math.min(2, (wrap.clientWidth - 10) / w);
+  // предмет: одна страница, вписываем её целиком и по высоте, чтобы арт и карточка были видны сразу
+  if (S.cur && isItem(S.cur)) z = Math.min(z, (wrap.clientHeight - 60) / (content.offsetHeight + 40));
+  setZoom(z);
 }
 
 /* ================= ПРЕВЬЮ ================= */
@@ -704,7 +707,7 @@ function onClick(e) {
     }
     case 'prop-del': { const id = b.closest('.prop-item').dataset.pid; m.item.props = m.item.props.filter(p => p.id !== id); renderProps(); change(); toast('Удалено. Ctrl+Z, чтобы вернуть.'); break; }
     case 'prop-dup': { const id = b.closest('.prop-item').dataset.pid; const i = m.item.props.findIndex(p => p.id === id); m.item.props.splice(i + 1, 0, { ...m.item.props[i], id: uid() }); renderProps(); change(); break; }
-    case 'item-layout-reset': { const b0 = blankItem(); Object.assign(m.page, { width: b0.page.width, minH: b0.page.minH, art: b0.page.art, lore: b0.page.lore, block: b0.page.block }); change({ sync: true }); break; }
+    case 'item-layout-reset': { if (m.art.src && artLocked()) break; const b0 = blankItem(); Object.assign(m.page, { width: b0.page.width, minH: b0.page.minH }); applyItemLayout(m); change({ sync: true }); break; }
     case 'sp-add': case 'sp-del': spellsClick(act, b); break;
     case 'skill': { const k = b.dataset.k; const v = ((m.skills[k] || 0) + 1) % 3; if (v) m.skills[k] = v; else delete m.skills[k]; change(); break; }
     case 'art-upload': if (artLocked()) break; $('#file-art').click(); break;
@@ -1077,7 +1080,10 @@ async function setArtFromFile(file) {
   if (artLocked()) return;
   try {
     const d = await processImageFile(file);
-    const m = S.cur; Object.assign(m.art, d); Object.assign(m.art, { zoom: coverZoom(m), x: 50, y: 50 });
+    const m = S.cur;
+    const relayout = docKind(m) === 'item' && m.layout.mode !== 'spread' && itemLayoutUntouched(m);
+    Object.assign(m.art, d); Object.assign(m.art, { zoom: coverZoom(m), x: 50, y: 50 });
+    if (relayout) applyItemLayout(m);
     if (!m.page.showArt) m.page.showArt = true;
     change({ sync: true }); toast('Арт загружен');
   } catch (e) { console.error(e); toast('Не удалось прочитать картинку'); }

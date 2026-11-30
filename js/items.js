@@ -44,6 +44,37 @@ function blankItem() {
   Object.assign(m.page, { width: 700, minH: 880, art: { x: 0, y: 0, w: 700, h: 430 }, lore: { x: 40, y: 450, w: 270 }, block: { x: 330, y: 400, w: 340 } });
   return m;
 }
+/* Раскладка страницы предмета под пропорции арта (ar = высота / ширина).
+   Широкий арт: шапка во всю ширину, описание и карточка под ней.
+   Высокий арт (меч, посох, зелье): узкая колонка слева целиком, карточка справа, описание под артом. */
+function itemLayout(ar) {
+  ar = +ar || 0;
+  if (ar > 0.85) {
+    const w = Math.round(Math.min(330, Math.max(220, 720 / ar))), h = Math.round(Math.min(760, w * ar));
+    return { sides: 'rb', art: { x: 0, y: 0, w, h }, lore: { x: 24, y: h + 16, w: 290 }, block: { x: 340, y: 40, w: 330 } };
+  }
+  const h = ar ? Math.round(Math.min(480, Math.max(260, 700 * ar))) : 430;
+  return { sides: 'b', art: { x: 0, y: 0, w: 700, h }, lore: { x: 40, y: h + 20, w: 270 }, block: { x: 330, y: h - 30, w: 340 } };
+}
+const ITEM_OLD_POS = JSON.stringify([{ x: 0, y: 0, w: 700, h: 430 }, { x: 40, y: 450, w: 270 }, { x: 330, y: 400, w: 340 }]);
+const itemPosKey = p => JSON.stringify([p.art, p.lore, p.block].map(o => ({ x: +o.x, y: +o.y, w: +o.w, ...('h' in o ? { h: +o.h } : {}) })));
+/* Раскладку никто не двигал: стоит старая стандартная или подобранная под текущий арт */
+function itemLayoutUntouched(m) {
+  const k = itemPosKey(m.page);
+  return k === ITEM_OLD_POS || k === itemPosKey(itemLayout(m.art.src ? m.art.ar : 0));
+}
+/* Поставить раскладку под арт и вписать картинку в рамку */
+function applyItemLayout(m) {
+  const L = itemLayout(m.art.src ? m.art.ar : 0);
+  Object.assign(m.page, { art: L.art, lore: L.lore, block: L.block });
+  m.art.sides = L.sides;
+  if (m.art.src) Object.assign(m.art, { zoom: Math.round(100 * Math.max(1, (L.art.h / L.art.w) / (m.art.ar || 1))), x: 50, y: 50 });
+}
+/* Старые предметы с артом в прежней стандартной раскладке: переложить под арт один раз при открытии */
+function fixItemLayout(m) {
+  if (m.kind !== 'item' || !m.art.src || m.art.locked) return;
+  if (itemPosKey(m.page) === ITEM_OLD_POS && m.art.sides === 'b' && itemPosKey(itemLayout(m.art.ar)) !== ITEM_OLD_POS) applyItemLayout(m);
+}
 const pid = (name, text, mode) => ({ id: uid(), name, text, mode });
 function sampleItem() {
   const m = blankItem();
